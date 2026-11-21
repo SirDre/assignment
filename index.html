@@ -1,39 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-CA">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>AG Assignment 1</title>
-        <meta name="description" content="Assignment 1 single-page product browser built with plain JavaScript.">
+        <title>AG Store</title>
+        <meta name="description" content="Assignment 2 single-page product store built with plain JavaScript.">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
         <link rel="stylesheet" href="assets/css/style.css">
 
-        
-        <script type="module" src="assets/js/assignment1.js"></script>
+        <!-- type="module" is required for the import/export syntax used by the JavaScript files -->
+        <script src="assets/js/main.js" type="module"></script>
     </head>
+ 
     <body>
-        <header> 
 
-            <a class="logo" href="#browse" data-route="browse">
-                <span class="logo_word">Logo</span>
+        <!-- HEADER (requirement 6)-->
+        <header>
+            <a class="logo" href="#" data-view="home">
+                <span class="logo_mark" aria-hidden="true">AG</span>
+                <span class="logo_word">AG Store</span>
             </a>
 
             <nav class="nav" aria-label="Main">
-                <a class="nav_link" href="#home" data-route="home">Home</a> | 
-                <a class="nav_link is_active" href="#browse" data-route="browse">Browse</a> | 
-                <a class="nav_link" href="#about" data-dialog="about">About</a>
+                <a class="nav_link" href="#" data-nav="home" data-view="home">Home</a>
+                <a class="nav_link" href="#" data-nav="browse" data-view="browse">Browse</a>
+                <button class="nav_link" type="button" data-dialog="about">About</button>
             </nav>
- 
-            <p class="cart_indicator" >
+
+            <a class="cart_indicator" href="#" data-nav="cart" data-view="cart">
                 <span class="cart_indicator_label">Cart</span>
-                <span class="cart_indicator_count" id="cart-count">0</span>
-            </p>
- 
+                <span class="cart_indicator_count" id="cart_count">0</span>
+            </a>
         </header>
+
         <main>
+
             <article class="view" id="browse">
 
                 <section id="results">
@@ -62,25 +66,98 @@
 
             </article>
         </main>
-        <footer>
 
+        <!-- FOOTER -->
+        <footer>
             <div class="footer_brand">
-                <span class="logo_word">Andre Gardiner</span>
-                <p class="footer_tagline">Assignment 1 single-page application built without frameworks.</p>
+                <span class="logo_word">AG Store</span>
+                <p class="footer_tagline">
+                    Assignment 2 single-page application built without frameworks.
+                </p>
             </div>
 
-            <nav class="footer_links" aria-label="footer">
-                <h2 class="footer_heading">About</h2>
-                <a href="https://github.com/SirDre/products/LICENSE">License</a>
-                <a href="https://sirdre.github.io/products/README.md">Read me</a>
-                <a class="footer_button" href="#about" data-dialog="about">About</a>
-            </nav> 
+            <nav class="footer_links" aria-label="Project">
+                <h2 class="footer_heading">Project</h2>
+                <a href="https://github.com/SirDre/assignment/">Repository</a>
+                <a href="https://sirdre.github.io/assignment/">Live site</a>
+                <button class="footer_button" type="button" data-dialog="about">About us</button>
+            </nav>
+
+            <nav class="footer_links" aria-label="Views">
+                <h2 class="footer_heading">Store</h2>
+                <a href="#" data-view="home">Home</a>
+                <a href="#" data-view="browse">Browse</a>
+                <a href="#" data-view="cart">Shopping cart</a>
+            </nav>
+
+            <nav class="footer_links" aria-label="Data source">
+                <h2 class="footer_heading">Data</h2>
+                <a href="https://dummyjson.com/docs/products">DummyJSON</a>
+            </nav>
 
             <p class="footer_legal">
-                Built by Andre Gardiner &copy; 2026
+                Built by Andre Gardiner &middot; Assignment 2 single-page application &copy; 2026
             </p>
- 
         </footer>
+
+
+        <!-- MODAL PANELS (requirement 12) -->
+        <div class="modal hidden" id="about" role="dialog" aria-modal="true" aria-labelledby="about_title">
+            <div class="modal_panel about">
+                <button class="about_close_icon" type="button" data-close="about" aria-label="Close about panel">&times;</button>
+
+                <div class="about_body">
+                    <p class="about_eyebrow">About us</p>
+                    <h2 class="about_title" id="about_title">AG Store</h2>
+
+                    <p class="about_lead">
+                        A single-page storefront written for Assignment 2. 
+                    </p>
+
+                    <dl class="about_facts">
+                        <div class="about_fact">
+                            <dt>Built with</dt>
+                            <dd>HTML5, CSS and the JavaScript taught in Chapters 8, 9 and 10.</dd>
+                        </div>
+                        <div class="about_fact">
+                            <dt>Data</dt>
+                            <dd>Fetched once from the DummyJSON products API </dd>
+                        </div>
+                        <div class="about_fact">
+                            <dt>Features</dt>
+                            <dd>shopping cart - add and remove items, view cart contents.
+                                <p>Modal dialogs for about and lightbox panels.</p>
+                                <p>Lightbox for viewing full-size product images.</p>
+                                <p>Star rating display for products.</p>
+                                <p>Responsive design for different screen sizes.</p> 
+                            </dd>
+                        </div>
+                        <div class="about_fact">
+                            <dt>Author</dt>
+                            <dd>Andre Gardiner</dd>
+                        </div>
+                        <div class="about_fact">
+                            <dt>Source</dt>
+                            <dd><a href="https://github.com/SirDre/products/">Github Repository</a></dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="about_footer">
+                    <button class="button button_primary" type="button" data-close="about">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIGHTBOX -->
+        <div class="modal hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Full size product image">
+            <div class="modal_panel lightbox">
+                <button class="about_close_icon" type="button" data-close="lightbox" aria-label="Close image">&times;</button>
+                <img class="lightbox_image" id="lightbox_image" src="" alt="">
+            </div>
+        </div>
+
+
     </body>
     
 </html>
