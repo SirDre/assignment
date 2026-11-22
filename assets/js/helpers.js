@@ -99,6 +99,117 @@ export function emptyElement(node) {
 }
 
 
+/** ---- Images ----  */
+
+
+/**
+ * Sets the source and alt text for an image, and marks a placeholder if loading fails.
+ */
+export function setImage(image, source, alt, placeholderTarget) {
+  let target = placeholderTarget;
+
+  if (!target) {
+    target = image.parentNode;
+  }
+
+  if (target) {
+    target.classList.remove('no_image');
+  }
+
+  /* The src and alt properties of an <img> element. */
+  image.src = source ? source : '';
+  image.alt = alt;
+  image.addEventListener('error', function () {
+    if (target) {
+      target.classList.add('no_image');
+    }
+  });
+
+}
+
+
+/** ---- Product Grid ----  */
+
+/**
+ * Renders a grid of product cards into the specified container element.
+ */
+export function renderProductGrid(gridElement, products, onView, onAddToCart) {
+  const templateElement = document.querySelector('#product_card_template');
+  
+  
+  if (!templateElement) {
+    console.error('Product card template not found');
+    return;
+  }
+  
+  const template = templateElement.content.querySelector('.card');
+  
+  // Clear existing products
+  emptyElement(gridElement);
+  
+  // Render each product card
+  for (let product of products) {
+    let card = template.cloneNode(true);
+    let imageLink = card.querySelector('.card_image_link');
+    let image = card.querySelector('.card_image');
+    let titleLink = card.querySelector('.card_title_link');
+    let title = card.querySelector('.card_title');
+    let rating = card.querySelector('.card_rating');
+    let price = card.querySelector('.card_price');
+    let viewButton = card.querySelector('.card_view');
+    let addButton = card.querySelector('.card_add');
+    
+    // Set product image
+    setImage(image, product.thumbnail, product.title, card);
+    
+    // Set title
+    
+    gridElement.appendChild(card);
+  }
+}
+
+/** ---- Formatting ----  */
+
+/**
+ * Formats a numeric amount as a price string, e.g. "$9.99". 
+ */
+export function formatPrice(amount) {
+  let value = parseFloat(amount);
+  if (isNaN(value)) {
+    return '$0.00';
+  }
+  return '$' + value.toFixed(2);
+}
+
+/**
+ * Formats a date string into a human-readable date, e.g. "January 1, 2024". 
+ */
+export function formatDate(dateString) {
+  let date = new Date(dateString);
+
+  if (isNaN(date.getTime())) {
+    return '';
+  }
+
+  return MONTH_NAMES[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+}
+
+/**
+ * Formats a string as a title, replacing hyphens with spaces and capitalizing the first letter.
+ */
+export function formatTitle(value) {
+  let spaced = value.split('-').join(' '); // Replace hyphens with spaces for display
+  
+  if (spaced.length === 0) {
+    return '';
+  }
+  // Capitalize the first character for display.
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+
+
+
 /** ---- Modal panels ----  */
 
 /**
@@ -114,4 +225,14 @@ export function openModal(id) {
 export function closeModal(id) {
   document.querySelector('#' + id).classList.add('hidden');
 }
- 
+
+/**
+ * Hides all views by adding the 'hidden' class.
+ * Used during initialization to ensure all views start hidden until the router shows the appropriate one.
+ */
+export function hideViews() {
+  const views = document.querySelectorAll('.view');
+  for (let view of views) {
+    view.classList.add('hidden');
+  }
+}
