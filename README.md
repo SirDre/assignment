@@ -38,6 +38,18 @@ A complete storefront that lives in one HTML page:
  - show a Cart view that totals merchandise, applies flat-rate shipping by method and destination.
  - optional: charges 5% tax on Canadian orders, and ships free over $300
 
+## Load the catalogue with fetch
+  ### Know the shape of what is fetch: https://dummyjson.com/products?limit=100
+  
+  Fetch envelope, not an array:
+  ``` 
+    {
+      "products": [ { ... }, { ... } ],   // the array you want
+      "total": 194,
+      "skip": 0,
+      "limit": 100
+    }
+  ```
    
 ## File Locations
 

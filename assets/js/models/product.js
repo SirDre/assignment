@@ -26,7 +26,51 @@ export class Product {
     constructor(products) {
         this.products = products; // Store the full product list
     }
- 
+
+    // Returns the product with the given ID, or null if not found.
+    byId(id) {
+        for (let product of this.products) {
+            if (product.id === id) {
+                return product;
+            }
+        }
+        return null;
+    }
+
+    // Returns an array of unique category names, sorted alphabetically.
+    categories() {
+        let names = [];
+        
+        // Collect each category name once
+        for (let product of this.products) {
+            if (names.indexOf(product.category) === -1) {
+                names.push(product.category);
+            }
+        }
+
+        // Sort the names alphabetically using a simple bubble sort.
+        for (let i = 0; i < names.length; i++) {
+            for (let j = i + 1; j < names.length; j++) {
+                if (compareText(names[i], names[j]) > 0) {
+                    let current = names[i];
+                    names[i] = names[j];
+                    names[j] = current;
+                }
+            }
+        }
+        return names;
+    }
+
+    // Returns a sample product for the given category, or null if none exists.
+    sampleFor(category) {
+        for (let product of this.products) {
+            if (product.category === category) {
+                return product;
+            }
+        }
+        return null;
+    }
+
 
 }
 
