@@ -99,6 +99,70 @@ export function emptyElement(node) {
 }
 
 
+/** ---- Sorting ----  */
+
+/**
+ * Compares two strings for alphabetical order, case-insensitive.
+ * 
+ */
+export function compareText(a, b) {
+  const first = ('' + a).toLowerCase();
+  const second = ('' + b).toLowerCase();
+  if (first < second) {
+    return -1;
+  }
+  if (first > second) {
+    return 1;
+  }
+  return 0;
+}
+
+/**
+ * Sorts a copy of an array of products based on the specified order.
+ */
+export function sortProducts(products, order) {
+  /* Ch 8 "spread syntax ... provides a new way to create an array from one or more existing arrays", used here to copy before sorting. */
+  const sorted = [...products];
+
+  // Insertion sort is used below to order the products according to the compare function.
+  for (let i = 1; i < sorted.length; i += 1) {
+    let product = sorted[i];
+    let position = i - 1;
+
+    while (position >= 0 && compareProducts(sorted[position], product, order) > 0) {
+      sorted[position + 1] = sorted[position];
+      position -= 1;
+    }
+    sorted[position + 1] = product;
+  }
+  return sorted;
+}
+
+/**
+ * Compares two product objects for the selected sort order.
+ */
+export function compareProducts(first, second, order) {
+  let comparison = 0;
+
+  if (order === 'price_asc') {
+    comparison = parseFloat(first.price) - parseFloat(second.price);
+  } else if (order === 'price_desc') {
+    comparison = parseFloat(second.price) - parseFloat(first.price);
+  } else if (order === 'category') {
+    comparison = compareText(first.category, second.category);
+  } else if (order === 'rating') {
+    comparison = parseFloat(second.rating) - parseFloat(first.rating);
+  } else {
+    comparison = compareText(first.title, second.title);
+  }
+
+  if (comparison === 0 && order !== 'name') {
+    comparison = compareText(first.title, second.title);
+  }
+
+  return comparison;
+}
+
 /** ---- Images ----  */
 
 
@@ -135,18 +199,18 @@ export function setImage(image, source, alt, placeholderTarget) {
  */
 export function renderProductGrid(gridElement, products, onView, onAddToCart) {
   const templateElement = document.querySelector('#product_card_template');
-  
-  
+
+
   if (!templateElement) {
     console.error('Product card template not found');
     return;
   }
-  
+
   const template = templateElement.content.querySelector('.card');
-  
+
   // Clear existing products
   emptyElement(gridElement);
-  
+
   // Render each product card
   for (let product of products) {
     let card = template.cloneNode(true);
@@ -158,12 +222,12 @@ export function renderProductGrid(gridElement, products, onView, onAddToCart) {
     let price = card.querySelector('.card_price');
     let viewButton = card.querySelector('.card_view');
     let addButton = card.querySelector('.card_add');
-    
+
     // Set product image
     setImage(image, product.thumbnail, product.title, card);
-    
+
     // Set title
-    
+
     gridElement.appendChild(card);
   }
 }
@@ -199,7 +263,7 @@ export function formatDate(dateString) {
  */
 export function formatTitle(value) {
   let spaced = value.split('-').join(' '); // Replace hyphens with spaces for display
-  
+
   if (spaced.length === 0) {
     return '';
   }
