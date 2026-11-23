@@ -40,7 +40,7 @@ export class Product {
     // Returns an array of unique category names, sorted alphabetically.
     categories() {
         let names = [];
-        
+
         // Collect each category name once
         for (let product of this.products) {
             if (names.indexOf(product.category) === -1) {
@@ -69,6 +69,48 @@ export class Product {
             }
         }
         return null;
+    }
+
+    // Returns an object mapping each category to the number of products in that category.
+    categoryCounts() {
+        let counts = {};
+        for (let product of this.products) {
+            let category = product.category;
+            counts[category] = (counts[category] || 0) + 1;
+        }
+        return counts;
+    }
+
+    // Returns the whole number of stars for a given rating.
+    wholeStars(rating) {
+        return rating - (rating % 1); 
+    }
+
+    // Returns an object mapping each whole-star rating to the number of products with that rating.
+    ratingCounts() {
+        let counts = {};
+        for (let product of this.products) {
+            let rating = this.wholeStars(product.rating);
+            counts[rating] = (counts[rating] || 0) + 1;
+        }
+        return counts;
+    }
+
+    // Returns the average rating of all products, or 0 if there are no products.
+    averageRating() {
+        if (this.products.length === 0) {
+            return 0;
+        }
+        let sum = 0;
+        for (let product of this.products) {
+            sum += product.rating || 0;
+        }
+        return sum / this.products.length;
+    }
+
+    // Returns the top-rated products, limited to the specified count.
+    topRated(count) {
+        return sortProducts(this.products, 'rating').slice(0, count);
     }
 
 
