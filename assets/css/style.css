@@ -435,6 +435,34 @@ main {
     margin-top: var(--space-8);
 }
 
+.status_panel {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    max-width: 32rem;
+    margin: var(--space-8) auto;
+    padding: var(--space-7) var(--space-6);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    text-align: center;
+}
+
+.status_panel_error {
+    border-style: solid;
+    border-color: var(--danger);
+    background-color: var(--danger-soft);
+}
+
+.status_message {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.status_detail {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+}
 
 
 

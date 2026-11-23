@@ -40,8 +40,8 @@ import { el } from './helpers.js';
 
 // API endpoint for fetching the product catalogue.
 const API_URL = 'https://dummyjson.com/products?limit=100'; // import catalogue from '../data/data-minifed.json' with { type: 'json' };
-
  
+
 /** ---- main ----  */
 
  
@@ -52,6 +52,8 @@ function shoppingApp() {
   const mainElement = document.querySelector('main');
 
   const panel = el('section', 'status_panel');
+  panel.appendChild(el('p', 'status_message'));
+  panel.appendChild(el('p', 'status_detail')); 
 
   mainElement.appendChild(panel);   // Add the status panel to the main content area.
 
@@ -106,8 +108,11 @@ function shoppingApp() {
       console.log('App loaded successfully.' + ' Router started with view: ' + router.currentName);
     })
     .catch((error) => {
-      console.error('Could not load the product catalogue.', error);
- 
+        console.error('Could not load the product catalogue.', error);
+        panel.classList.add('status_panel_error');
+        panel.querySelector('.status_message').textContent = 'The catalogue could not be loaded';
+        panel.querySelector('.status_detail').textContent = 'Check your connection and reload the page.';
+
     });
 }
 

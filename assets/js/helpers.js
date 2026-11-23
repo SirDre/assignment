@@ -208,9 +208,64 @@ export function formatTitle(value) {
 }
 
 
+/**
+ * Creates a star rating element with optional numeric rating.
+ */
+export function starsElement(rating, number) {
+  let value = parseFloat(rating);
+  let filled = parseInt(value);
+  let wrapper = el('span', 'stars');
+
+  // Accessibility label for screen readers
+  wrapper.setAttribute('aria-label', value.toFixed(1) + ' out of 5 stars');
+
+  // Loop through each star position to build the star elements.
+  for (let star = 1; star <= 5; star++) {
+    let className = star <= filled ? 'star star_on' : 'star';
+    wrapper.appendChild(el('span', className, '★'));
+  }
+
+  if (number) {
+    wrapper.appendChild(el('span', 'stars_number', value.toFixed(1)));
+  }
+
+  return wrapper;
+}
+
 
 
 /** ---- Modal panels ----  */
+
+/**
+ * Binds modal panel opening and closing to all data-dialog and data-close buttons on the page, as well as backdrop clicks.
+ */
+export function bindModalPanels() {
+  // Open modal when data-dialog button is clicked
+  document.addEventListener('click', (e) => {
+    const dialogId = e.target.dataset.dialog;
+    if (dialogId) {
+      openModal(dialogId);
+    }
+  });
+
+  // Close modal when data-close button is clicked
+  document.addEventListener('click', (e) => {
+    const closeId = e.target.dataset.close;
+    if (closeId) {
+      closeModal(closeId);
+    }
+  });
+
+  // Close modal when clicking on the backdrop (outside the panel)
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('modal')) {
+      const modalId = e.target.id;
+      if (modalId) {
+        closeModal(modalId);
+      }
+    }
+  });
+}
 
 /**
  * Shows a modal panel. 
@@ -228,7 +283,7 @@ export function closeModal(id) {
 
 /**
  * Hides all views by adding the 'hidden' class.
- * Used during initialization to ensure all views start hidden until the router shows the appropriate one.
+ * Used to hide all views before showing the desired one.
  */
 export function hideViews() {
   const views = document.querySelectorAll('.view');
