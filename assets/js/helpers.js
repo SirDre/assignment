@@ -110,7 +110,12 @@ export function el(tag, className, text) {
 export function cloneTemplate(templateId, selector) {
   const template = document.getElementById(templateId);
   const clone = template.content.cloneNode(true);
-  return clone.querySelector(selector);
+  const node = clone.querySelector(selector);
+  if (!node) {
+    console.error(`Selector not found in template ${templateId}: ${selector}`);
+    return null;
+  }
+  return node;
 }
 
 /**

@@ -32,8 +32,12 @@ import { BrowseView } from './views/browse.js';
 import { CartView } from './views/cart.js';
 import { HomeView } from './views/home.js';
 import { ProductView } from './views/product.js';
-import { Router } from './router.js';
-import { el, navigate, setRouter } from './helpers.js';
+import { Router} from './router.js';
+import {
+  el,
+  setRouter,
+  navigate
+} from './helpers.js';
 
 /** ---- api ----  */
 
@@ -48,9 +52,10 @@ const API_URL = 'https://dummyjson.com/products?limit=100'; // import catalogue 
 // Main application function. Initializes the shopping app.
 function shoppingApp() {
 
-
+  // Select the main content area of the page.
   const mainElement = document.querySelector('main');
 
+  // Create the status panel for displaying messages to the user.
   const panel = el('section', 'status_panel');
   panel.appendChild(el('p', 'status_message'));
   panel.appendChild(el('p', 'status_detail')); 
@@ -77,7 +82,7 @@ function shoppingApp() {
 
       console.log('Fetched products from API: ' + products.length + ' products.');
 
-      return new Product(products, false);
+      return new Product(products, false); // Create a new Product instance with the fetched products
     })
     .then((catalogue) => {
 
