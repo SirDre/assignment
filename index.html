@@ -37,8 +37,67 @@
         </header>
 
         <main>
+            <!-- HOME VIEW (requirement 7) -->
+            <article class="view" id="home">
+                <section class="hero">
+                    <div>
+                        <p class="view_title">Welcome to AG Store</p>
+                        <p class="view_lede">Explore our departments and featured products.</p>
+                        <a class="button button_primary" href="#" data-view="browse">Browse products</a>
+                    </div>
+                    <div class="hero_media">
+                        <img id="hero_image" src="" alt="">
+                        <p id="hero_caption"></p>
+                    </div>
+                </section>
 
+                <section class="home_section" aria-label="Store statistics">
+                    <p><strong id="home_stat_products">0</strong> products</p>
+                    <p><strong id="home_stat_categories">0</strong> categories</p>
+                    <p><strong id="home_stat_rating">0.00</strong> average rating</p>
+                </section>
+
+                <section class="home_section">
+                    <h2>Departments</h2>
+                    <ul id="department_tiles"></ul>
+                </section>
+
+                <section class="home_section">
+                    <h2>Featured products</h2>
+                    <ul class="product_grid" id="featured_grid"></ul>
+                </section>
+
+                <template id="department_tile_template">
+                    <li class="department_tile">
+                        <a class="department_tile_link" href="#">
+                            <img class="department_tile_image" src="" alt="">
+                            <span class="department_tile_name"></span>
+                            <span class="department_tile_count"></span>
+                        </a>
+                    </li>
+                </template>
+            </article>
+            <!-- BROWSE VIEW (requirement 9) -->
             <article class="view" id="browse">
+
+                <aside id="browse_filters">
+                    <label for="filter_name">Search</label>
+                    <input id="filter_name" type="search">
+                    <div id="filter_categories"></div>
+                    <div id="filter_ratings"></div>
+                    <label for="filter_price_over">Minimum price</label>
+                    <input id="filter_price_over" type="number" min="0">
+                    <label for="filter_price_under">Maximum price</label>
+                    <input id="filter_price_under" type="number" min="0">
+                    <label for="sort_order">Sort</label>
+                    <select id="sort_order">
+                        <option value="name">Name</option>
+                        <option value="price_asc">Price: low to high</option>
+                        <option value="price_desc">Price: high to low</option>
+                        <option value="category">Category</option>
+                        <option value="rating">Rating</option>
+                    </select>
+                </aside>
 
                 <section id="results">
 
@@ -47,24 +106,81 @@
                     <p class="results_count" id="results_count"></p>
                     </div>
 
+                    <div id="active_filters" hidden>
+                        <ul id="chip_list"></ul>
+                    </div>
                     <p class="results_message" id="results_message" hidden></p>
 
                     <ul class="product_grid" id="product_grid"></ul>
 
                 </section>
-
-                <ul id="product_card_template" hidden>
-                    <li class="card">
-                        <img class="card_image" src="" alt="" loading="lazy">
-                        <h2 class="card_title"></h2>
-                        <p class="card_price"></p>
-                        <div class="card_actions">
-                            <button type="button" class="card_button card_button_add_to_cart" data-action="add_to_cart">+</button>
-                        </div>
-                    </li>
-                </ul>
-
             </article>
+            <!-- SINGLE PRODUCT VIEW (requirement 10) -->
+            <article class="view" id="singleproduct">
+                <nav class="breadcrumb_list" aria-label="Breadcrumb"></nav>
+                <div class="product_detail">
+                    <div>
+                        <img id="product_image" src="" alt="">
+                        <div id="product_thumbs"></div>
+                    </div>
+                    <div>
+                        <h1 id="product_title"></h1>
+                        <p id="product_price"></p>
+                        <p id="product_description"></p>
+                        <label for="product_quantity">Quantity</label>
+                        <input id="product_quantity" type="number" value="1" min="1">
+                        <button id="product_add" type="button">Add to cart</button>
+                    </div>
+                </div>
+            </article>
+            <!-- SHOPPING CART VIEW (requirement 11) -->
+            <article class="view" id="cart">
+                <h1 class="view_title">Shopping cart</h1>
+                <p id="cart_empty_message" hidden>Your cart is empty.</p>
+                <div class="cart_layout">
+                    <table class="cart_table" id="cart_table">
+                        <thead>
+                            <tr><th>Product</th><th>Quantity</th><th>Price</th></tr>
+                        </thead>
+                        <tbody id="cart_rows"></tbody>
+                    </table>
+                    <aside class="cart_aside">
+                        <p id="cart_summary_line"></p>
+                        <label for="shipping_method">Shipping method</label>
+                        <select id="shipping_method">
+                            <option value="standard">Standard</option>
+                            <option value="express">Express</option>
+                            <option value="priority">Priority</option>
+                        </select>
+                        <label for="shipping_destination">Destination</label>
+                        <select id="shipping_destination">
+                            <option value="canada">Canada</option>
+                            <option value="usa">USA</option>
+                            <option value="mexico">Mexico</option>
+                            <option value="international">International</option>
+                        </select>
+                        <p id="shipping_note"></p>
+                        <button class="button button_primary" id="checkout_button" type="button">Checkout</button>
+                    </aside>
+                </div>
+            </article>
+
+            <template id="product_card_template">
+                <li class="card">
+                    <a class="card_image_link" href="#">
+                        <img class="card_image" src="" alt="" loading="lazy">
+                    </a>
+                    <div class="card_body">
+                        <a class="card_title_link" href="#"><h2 class="card_title"></h2></a>
+                        <div class="card_rating"></div>
+                        <p class="card_price"></p>
+                    </div>
+                    <div class="card_actions">
+                        <button type="button" class="card_view button">View</button>
+                        <button type="button" class="card_add button">Add</button>
+                    </div>
+                </li>
+            </template>
         </main>
 
         <!-- FOOTER -->

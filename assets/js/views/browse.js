@@ -23,6 +23,8 @@
  */
 
 // BrowseView class handles the rendering and interaction of the browse view.
+import { renderProductGrid } from '../helpers.js';
+
 export class BrowseView {
 
     // Handles rendering the browse view, including filters, sorting, and product grid.
@@ -47,6 +49,19 @@ export class BrowseView {
         this.grid = document.querySelector('#product_grid');
     }
 
-   
+    render() {
+        if (!this.grid) {
+            return;
+        }
+        renderProductGrid(
+            this.grid,
+            this.catalogue.products,
+            (product) => this.navigate('product', product.id),
+            (product) => this.addToCart(product)
+        );
+        if (this.countElement) {
+            this.countElement.textContent = `${this.catalogue.products.length} products`;
+        }
+    }
 
 }

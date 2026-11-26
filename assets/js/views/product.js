@@ -19,6 +19,8 @@
  * Author: Andre Gardiner
  */
 
+import { formatPrice, setImage } from '../helpers.js';
+
 // Product view class. Handles rendering the single product page, including gallery, details, specifications, reviews, and related products.
 export class ProductView {
 
@@ -34,6 +36,23 @@ export class ProductView {
         this.mainImage = document.querySelector('#product_image');
         this.thumbList = document.querySelector('#product_thumbs');
     }
- 
+
+    render(productId) {
+        const id = parseInt(productId);
+        const product = this.catalogue.byId(id);
+        if (!product) {
+            return;
+        }
+
+        this.product = product;
+        setImage(this.mainImage, product.thumbnail, product.title);
+
+        const title = document.querySelector('#product_title');
+        const price = document.querySelector('#product_price');
+        const description = document.querySelector('#product_description');
+        if (title) title.textContent = product.title;
+        if (price) price.textContent = formatPrice(product.price);
+        if (description) description.textContent = product.description || '';
+    }
 
 }

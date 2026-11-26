@@ -41,9 +41,9 @@ export const DESTINATIONS = {
 
 // Flat shipping cost in dollars, looked up by [method][destination]. Object literals.
 export const SHIPPING_RATES = {
-  standard: { canada: 10, usa: 15, mexico: 15, international: 30 },
-  express: { canada: 15, usa: 35, mexico: 35, international: 50 },
-  priority: { canada: 35, usa: 50, mexico: 50, international: 70 }
+  standard: { canada: 10, usa: 15, mexico: 15, international: 20 },
+  express: { canada: 25, usa: 25, mexico: 25, international: 30 },
+  priority: { canada: 35, usa: 50, mexico: 50, international: 50 }
 };
 
 // Month labels used by formatDate(). 
@@ -61,6 +61,30 @@ export const CANADIAN_TAX_RATE = 0.05;
 // Free shipping threshold in dollars.
 export const FREE_SHIPPING_THRESHOLD = 300;
 
+
+/** ---- Router ----  */
+
+/**
+ * The router instance used for navigation between views.
+ */
+let ROUTER = null;
+
+ 
+/**
+ * Navigates to a different view using the router.
+ */
+export function navigate(view, param) {
+  if (ROUTER) {
+    ROUTER.show(view, param);
+  }
+}
+
+/**
+ * Registers the active router for callbacks passed to the views.
+ */
+export function setRouter(router) {
+  ROUTER = router;
+}
 
 
 /** ---- Elements ----  */
@@ -93,6 +117,9 @@ export function cloneTemplate(templateId, selector) {
  * Empties an element of all its children.
  */
 export function emptyElement(node) {
+  if (!node) {
+    return;
+  }
   while (node.firstChild) {
     node.removeChild(node.firstChild);
   }
@@ -170,6 +197,10 @@ export function compareProducts(first, second, order) {
  * Sets the source and alt text for an image, and marks a placeholder if loading fails.
  */
 export function setImage(image, source, alt, placeholderTarget) {
+  if (!image) {
+    return;
+  }
+
   let target = placeholderTarget;
 
   if (!target) {
@@ -200,9 +231,12 @@ export function setImage(image, source, alt, placeholderTarget) {
 export function renderProductGrid(gridElement, products, onView, onAddToCart) {
   const templateElement = document.querySelector('#product_card_template');
 
-
   if (!templateElement) {
-    console.error('Product card template not found');
+    console.log('Product card template not found');
+    return;
+  }
+
+  if (!gridElement) {
     return;
   }
 
@@ -227,6 +261,34 @@ export function renderProductGrid(gridElement, products, onView, onAddToCart) {
     setImage(image, product.thumbnail, product.title, card);
 
     // Set title
+    if (title) {
+      title.textContent = product.title;
+    }
+    if (titleLink) {
+      titleLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        onView(product);
+      });
+    }
+    if (imageLink) {
+      imageLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        onView(product);
+      });
+    }
+    if (rating) {
+      emptyElement(rating);
+      rating.appendChild(starsElement(product.rating, true));
+    }
+    if (price) {
+      price.textContent = formatPrice(product.price);
+    }
+    if (viewButton) {
+      viewButton.addEventListener('click', () => onView(product));
+    }
+    if (addButton) {
+      addButton.addEventListener('click', () => onAddToCart(product));
+    }
 
     gridElement.appendChild(card);
   }

@@ -33,7 +33,7 @@ import { CartView } from './views/cart.js';
 import { HomeView } from './views/home.js';
 import { ProductView } from './views/product.js';
 import { Router } from './router.js';
-import { el } from './helpers.js';
+import { el, navigate, setRouter } from './helpers.js';
 
 /** ---- api ----  */
 
@@ -98,9 +98,11 @@ function shoppingApp() {
         cart: new CartView(catalogue, cart, navigate)
       };
 
-      const router = new Router(views); // Initialize the router with the defined views.
-
-      setRouter(router); // Register the router for view callbacks.
+      // Initialize the router with the defined views.
+      const router = new Router(views);
+ 
+      // Register the router for use in the views.
+      setRouter(router);
 
       // Requirement 3: the home view is the one shown first.
       router.start('home');
@@ -108,7 +110,7 @@ function shoppingApp() {
       console.log('App loaded successfully.' + ' Router started with view: ' + router.currentName);
     })
     .catch((error) => {
-        console.error('Could not load the product catalogue.', error);
+        console.log('Could not load the product catalogue.', error);
         panel.classList.add('status_panel_error');
         panel.querySelector('.status_message').textContent = 'The catalogue could not be loaded';
         panel.querySelector('.status_detail').textContent = 'Check your connection and reload the page.';

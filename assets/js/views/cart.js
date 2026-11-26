@@ -21,6 +21,8 @@
  * Author: Andre Gardiner
  */
 
+import { formatPrice } from '../helpers.js';
+
 
 // Cart view class for the AG Store. Handles rendering the shopping cart, line items, shipping options, and checkout.
 export class CartView {
@@ -41,6 +43,34 @@ export class CartView {
     this.destinationSelect = document.querySelector('#shipping_destination');
     this.checkoutButton = document.querySelector('#checkout_button');
     this.shippingNote = document.querySelector('#shipping_note');
+  }
+
+  render() {
+    if (this.emptyMessage) {
+      this.emptyMessage.hidden = this.cart.lines.length !== 0;
+    }
+    if (this.table) {
+      this.table.hidden = this.cart.lines.length === 0;
+    }
+
+    if (this.rowsBody) {
+      this.rowsBody.replaceChildren();
+      for (const line of this.cart.lines) {
+        const product = this.catalogue.byId(line.id);
+        if (!product) continue;
+        const row = document.createElement('tr');
+        const cell1 = document.createElement('td');
+        const cell2 = document.createElement('td');
+        const cell3 = document.createElement('td');
+        cell1.textContent = product.title;
+        cell2.textContent = line.quantity;
+        cell3.textContent = formatPrice(product.price * line.quantity);
+        row.appendChild(cell1);
+        row.appendChild(cell2);
+        row.appendChild(cell3);
+        this.rowsBody.appendChild(row);
+      }
+    }
   }
  
 }
