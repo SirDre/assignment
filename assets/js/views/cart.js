@@ -21,7 +21,7 @@
  * Author: Andre Gardiner
  */
 
-import { formatPrice } from '../helpers.js';
+import { cloneTemplate, emptyElement, formatPrice } from '../helpers.js';
 
 
 // Cart view class for the AG Store. Handles rendering the shopping cart, line items, shipping options, and checkout.
@@ -45,32 +45,135 @@ export class CartView {
     this.shippingNote = document.querySelector('#shipping_note');
   }
 
-  render() {
-    if (this.emptyMessage) {
-      this.emptyMessage.hidden = this.cart.lines.length !== 0;
-    }
-    if (this.table) {
-      this.table.hidden = this.cart.lines.length === 0;
-    }
+  /** ---- rendering ----  */
 
-    if (this.rowsBody) {
-      this.rowsBody.replaceChildren();
-      for (const line of this.cart.lines) {
-        const product = this.catalogue.byId(line.id);
-        if (!product) continue;
-        const row = document.createElement('tr');
-        const cell1 = document.createElement('td');
-        const cell2 = document.createElement('td');
-        const cell3 = document.createElement('td');
-        cell1.textContent = product.title;
-        cell2.textContent = line.quantity;
-        cell3.textContent = formatPrice(product.price * line.quantity);
-        row.appendChild(cell1);
-        row.appendChild(cell2);
-        row.appendChild(cell3);
+  /**
+   * Draws the whole view.
+   */
+  render() {
+    if (!this.isBuilt) {
+      this.build();
+      this.isBuilt = true;
+    }
+    this.renderRows();
+    this.renderSummary();
+  }
+
+  /**
+   * Builds one table row per line item, or shows the empty-cart message.
+   */
+  renderRows() {
+    let items = this.cart.lineItems(this.catalogue);
+    let isEmpty = items.length === 0;
+
+    emptyElement(this.rowsBody); // Clear the existing rows before rendering new ones.
+
+    // Create a row for each line item and append it to the table body.   
+    items.forEach((item) => {
+      const row = this.createRow(item);
+      if (row) {
         this.rowsBody.appendChild(row);
       }
+    });
+
+    if (isEmpty) {
+      this.table.classList.add('hidden');
+      this.emptyMessage.classList.remove('hidden');
+    } else {
+      this.table.classList.remove('hidden');
+      this.emptyMessage.classList.add('hidden');
     }
+    this.setControlsEnabled(!isEmpty);
   }
+
+  /**
+   * Creates a table row for one line item.
+   */
+  createRow(item) {
+    let row = cloneTemplate('cart_row_template', '.cart_row');
+    if (!row) {
+      return null;
+    }
+    let imageLink = row.querySelector('.cart_item_link');
+    let titleLink = row.querySelector('.cart_item_title');
+    let quantity = row.querySelector('.cart_quantity');
+    let removeButton = row.querySelector('.cart_remove');
+
+    // the row records which product it shows.
+    row.dataset.id = item.product.id;
+
+    // Set the product title with a link to the product page.
+    titleLink.textContent = item.product.title;
+
+    // Set the product image with a link to the product page.
+    setImage(row.querySelector('.cart_item_image'), item.product.thumbnail, item.product.title, imageLink);
+
+    // Set the category, price, and subtotal for the row.
+    row.querySelector('.cart_item_category').textContent = formatTitle(item.product.category);
+    row.querySelector('.cart_col_price').textContent = formatPrice(item.product.price);
+    row.querySelector('.cart_col_subtotal').textContent = formatPrice(item.subtotal);
+
+    // Both the picture and the title open the product. A click on the <img>
+    const openProduct = (event) => {
+      event.preventDefault();
+      this.navigate('product', item.product.id);
+    };
+
+    // Set up the remove button with an accessible label and click handler.
+    imageLink.addEventListener('click', openProduct);
+    titleLink.addEventListener('click', openProduct);
+
+    // Set up the quantity input with an accessible label and change handler.
+    quantity.value = item.quantity;
+    quantity.setAttribute('aria-label', `Quantity of ${item.product.title}`);
+    quantity.addEventListener('change', () => this.changeQuantity(row, item, quantity));
+
+    // Set up the remove button with an accessible label and click handler.
+    removeButton.setAttribute('aria-label', `Remove ${item.product.title} from cart`);
+    removeButton.addEventListener('click', () => {
+      this.cart.remove(item.product.id);
+      this.render();
+      console.log(`Removed ${item.product.title} from your cart.`);
+    });
+
+    console.log(`Rendered cart row for product: ${item.product.title}`);
+    
+    return row;
+  }
+
+  /**
+   * Recalculates the item count, merchandise, shipping, tax and total.
+   * Called both after a full redraw and after a single quantity change, so
+   * every figure on the page is updated by exactly one function.
+   */
+  renderSummary() {
+    let count = this.cart.count();
+
+    // Update the summary line with the item count.
+    this.summaryLine.textContent = (count === 0) ? '' : `${count} ${count === 1 ? 'item' : 'items'}`;
+
+    let totals = this.cart.totals(
+      this.catalogue,
+      this.methodSelect.value,
+      this.destinationSelect.value
+    );
+
+    // Update the summary section with the calculated totals.
+    document.querySelector('#summary_merchandise').textContent = formatPrice(totals.merchandise);
+    document.querySelector('#summary_shipping').textContent = totals.freeShipping ? 'Free' : formatPrice(totals.shipping);
+    document.querySelector('#summary_tax').textContent = formatPrice(totals.tax);
+    document.querySelector('#summary_total').textContent = formatPrice(totals.total);
+    
+    // Update the tax label based on whether tax is applied.
+    document.querySelector('#summary_tax_label').textContent =  totals.taxed ? 'Tax (5%)' : 'Tax (not charged)';
+
+    // Update the shipping note based on whether free shipping is applied.
+    this.shippingNote.textContent = totals.freeShipping
+      ? 'Your order ships free.'
+      : `Orders over ${formatPrice(FREE_SHIPPING_THRESHOLD)} ship free.`;
+      
+    console.log(`Rendered cart summary. Free shipping: ${totals.freeShipping}, Taxed: ${totals.taxed}, Merchandise: ${totals.merchandise}, Shipping: ${totals.shipping}, Tax: ${totals.tax}, Total: ${totals.total}`);
+  }
+
  
 }

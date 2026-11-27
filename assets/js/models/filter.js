@@ -37,4 +37,179 @@ export class FilterStatus {
         this.reset();
     }
  
+    /**
+     * Returns every filter to its "nothing selected" state.
+     */
+    reset() {
+        this.name = '';
+        this.categories = [];
+        this.ratings = [];
+        this.priceOver = null;
+        this.priceUnder = null;
+    }
+
+    /**
+     * Checks if no filter is currently active.
+     */
+    isEmpty() {
+        return this.name === ''
+            && this.categories.length === 0
+            && this.ratings.length === 0
+            && this.priceOver === null
+            && this.priceUnder === null;
+    }
+
+    /**
+     * Adds or removes one value from the given list based on the selected flag.
+     */
+    toggleValue(list, value, selected) {
+
+        const position = list.indexOf(value); // Find the position of the value in the list
+
+        if (selected) {
+            if (position === -1) {
+                list.push(value);
+            }
+        } else if (position !== -1) {
+            list.splice(position, 1);
+        }
+    }
+
+    /**
+     * Adds or removes one category from the filter.
+     */
+    toggleCategory(category, selected) {
+        this.toggleValue(this.categories, category, selected);
+    }
+
+    /**
+     * Adds or removes one whole-star rating.
+     */
+    toggleRating(stars, selected) {
+        this.toggleValue(this.ratings, stars, selected);
+    }
+
+    /**
+     * Checks if a given category is currently active in the filter.
+     */
+    hasCategory(category) {
+        return this.categories.indexOf(category) !== -1;
+    }
+
+    /**
+     * Checks if a given star rating is currently active in the filter.
+     */
+    hasRating(stars) {
+        return this.ratings.indexOf(stars) !== -1;
+    }
+
+    /**
+     * Sets the price filter for either the lower or upper bound.
+     */
+    setPrice(bound, rawValue) {
+        let value = null;
+
+        // Treat empty strings as null
+        if (rawValue !== null && rawValue !== '') {
+            const parsed = parseFloat(rawValue);
+            if (!isNaN(parsed) && parsed >= 0) {
+                value = parsed;
+            }
+        }
+
+        // Set the appropriate price bound based on the 'bound' argument
+        if (bound === 'over') {
+            this.priceOver = value;
+        } else {
+            this.priceUnder = value;
+        }
+    }
+
+    /**
+     * Converts the current filter state into a criteria object suitable for Catalogue.filter().
+     */
+    toCriteria() {
+        return {
+            name: this.name,
+            categories: this.categories,
+            ratings: this.ratings,
+            priceOver: this.priceOver,
+            priceUnder: this.priceUnder
+        };
+    }
+
+    /**
+     * Builds one removable chip description for each active filter.
+     */ 
+    chips() {
+        const chips = [];
+
+        if (this.name !== '') {
+            chips.push({
+                type: 'name',
+                value: this.name,
+                label: `Name: ${this.name}`
+            });
+        }
+
+        for (const category of this.categories) {
+            chips.push({
+                type: 'category',
+                value: category,
+                label: `Category: ${category}`
+            });
+        }
+
+        for (const stars of this.ratings) {
+            chips.push({
+                type: 'rating',
+                value: String(stars),
+                label: `${stars} star${stars === 1 ? '' : 's'}`
+            });
+        }
+
+        if (this.priceOver !== null) {
+            chips.push({
+                type: 'price_over',
+                value: String(this.priceOver),
+                label: `Price over $${this.priceOver}`
+            });
+        }
+
+        if (this.priceUnder !== null) {
+            chips.push({
+                type: 'price_under',
+                value: String(this.priceUnder),
+                label: `Price under $${this.priceUnder}`
+            });
+        }
+
+        return chips;
+    }
+
+
+    /**
+     * Removes the filter corresponding to the given chip type and value.
+     */
+    remove(type, value) {
+        switch (type) {
+            case 'name':
+                this.name = '';
+                break;
+            case 'category':
+                this.toggleCategory(value, false);
+                break;
+            case 'rating':
+                this.toggleRating(parseInt(value), false);
+                break;
+            case 'price_over':
+                this.priceOver = null;
+                break;
+            case 'price_under':
+                this.priceUnder = null;
+                break;
+            default:
+                break;
+        }
+    }
 }

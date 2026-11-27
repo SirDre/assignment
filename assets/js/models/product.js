@@ -24,6 +24,7 @@ import {
  sortProducts
 } from '../helpers.js';
 
+
 // Product class represents a collection of products and provides utility methods for browsing and querying them.
 export class Product {
 
@@ -34,7 +35,7 @@ export class Product {
 
     /**
      * Finds a product by its id.
-    */
+     */
     byId(id) {
         for (let product of this.products) {
             if (product.id === id) {
