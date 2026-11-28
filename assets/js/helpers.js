@@ -123,6 +123,7 @@ export function cloneTemplate(templateId, selector) {
  */
 export function emptyElement(node) {
   if (!node) {
+    console.log('Undefined.');
     return;
   }
   while (node.firstChild) {
@@ -202,10 +203,6 @@ export function compareProducts(first, second, order) {
  * Sets the source and alt text for an image, and marks a placeholder if loading fails.
  */
 export function setImage(image, source, alt, placeholderTarget) {
-  if (!image) {
-    return;
-  }
-
   let target = placeholderTarget;
 
   if (!target) {
@@ -265,32 +262,38 @@ export function renderProductGrid(gridElement, products, onView, onAddToCart) {
     // Set product image
     setImage(image, product.thumbnail, product.title, card);
 
-    // Set title
+    // Set title text
     if (title) {
       title.textContent = product.title;
     }
+    // Set title link click event
     if (titleLink) {
       titleLink.addEventListener('click', (event) => {
         event.preventDefault();
         onView(product);
       });
     }
+    // Set image link click event
     if (imageLink) {
       imageLink.addEventListener('click', (event) => {
         event.preventDefault();
         onView(product);
       });
     }
+    // Set rating
     if (rating) {
       emptyElement(rating);
       rating.appendChild(starsElement(product.rating, true));
     }
+    // Set price
     if (price) {
       price.textContent = formatPrice(product.price);
     }
+    // Set view and add to cart buttons
     if (viewButton) {
       viewButton.addEventListener('click', () => onView(product));
     }
+    // Set add to cart button
     if (addButton) {
       addButton.addEventListener('click', () => onAddToCart(product));
     }
@@ -396,6 +399,19 @@ export function bindModalPanels() {
       }
     }
   });
+}
+
+/**
+ * Binds the cart badge to the provided shopping cart, updating it whenever the cart changes.
+ */
+export function bindCartBadge(cart) {
+  let badge = document.querySelector('#cart_count');
+  let update = () => {
+    badge.textContent = cart.count();
+  };
+
+  cart.subscribe(update);
+  update();
 }
 
 /**

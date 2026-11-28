@@ -145,5 +145,5 @@ export class HomeView {
             (product) => this.addToCart(product)
         );
     }
- 
+
 }

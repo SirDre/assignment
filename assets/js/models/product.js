@@ -27,10 +27,9 @@ import {
 
 // Product class represents a collection of products and provides utility methods for browsing and querying them.
 export class Product {
-
     // Constructs a new Product instance with the given list of products.
     constructor(products) {
-        this.products = products; // Store the full product list
+        this.products = Array.isArray(products) ? products : [];
     }
 
     /**

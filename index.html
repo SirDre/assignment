@@ -14,7 +14,7 @@
         <!-- type="module" is required for the import/export syntax used by the JavaScript files -->
         <script src="assets/js/main.js" type="module"></script>
     </head>
- 
+
     <body>
 
         <!-- HEADER (requirement 6)-->
@@ -327,83 +327,6 @@
 
         </main>
 
-        <!-- Reusable templates used by the JavaScript views -->
-        <template id="department_tile_template">
-            <li class="department_tile">
-                <a class="department_tile_link" href="#">
-                    <img class="department_tile_image" src="" alt="">
-                    <span class="department_tile_name"></span>
-                    <span class="department_tile_count"></span>
-                </a>
-            </li>
-        </template>
-
-        <template id="product_card_template">
-            <li class="card">
-                <a class="card_image_link" href="#">
-                    <img class="card_image" src="" alt="" loading="lazy">
-                </a>
-                <div class="card_body">
-                    <a class="card_title_link" href="#"><h2 class="card_title"></h2></a>
-                    <div class="card_rating"></div>
-                    <p class="card_price"></p>
-                </div>
-                <div class="card_actions">
-                    <button type="button" class="card_view button">View</button>
-                    <button type="button" class="card_add button">Add</button>
-                </div>
-            </li>
-        </template>
-
-        <template id="chip_template">
-            <li class="chip">
-                <span class="chip_text"></span>
-                <button type="button" class="chip_remove" aria-label="Remove filter">&times;</button>
-            </li>
-        </template>
-
-        <template id="cart_row_template">
-            <tr class="cart_row">
-                <td class="cart_col_remove">
-                    <button type="button" class="cart_remove" aria-label="Remove item">&times;</button>
-                </td>
-                <td class="cart_col_item" data-label="Items">
-                    <div class="cart_item">
-                        <a class="cart_item_link" href="#">
-                            <img class="cart_item_image" src="" alt="">
-                        </a>
-                        <div>
-                            <a class="cart_item_title" href="#"></a>
-                            <p class="cart_item_category"></p>
-                        </div>
-                    </div>
-                </td>
-                <td class="cart_col_price" data-label="Price"></td>
-                <td class="cart_col_qty" data-label="Quantity">
-                    <input class="cart_quantity" type="number" min="1" step="1" inputmode="numeric">
-                </td>
-                <td class="cart_col_subtotal" data-label="Subtotal"></td>
-            </tr>
-        </template>
-
-        <template id="spec_row_template">
-            <div class="spec_row">
-                <dt class="spec_term"></dt>
-                <dd class="spec_value"></dd>
-            </div>
-        </template>
-
-        <template id="review_template">
-            <li class="review">
-                <div class="review_head">
-                    <span class="review_name"></span>
-                    <span class="review_stars"></span>
-                    <time class="review_date"></time>
-                </div>
-                <p class="review_comment"></p>
-            </li>
-        </template>
-
         <!-- FOOTER -->
         <footer>
             <div class="footer_brand">
@@ -436,7 +359,6 @@
                 Built by Andre Gardiner &middot; Assignment 2 single-page application &copy; 2026
             </p>
         </footer>
-
 
         <!-- MODAL PANELS (requirement 12) -->
         <div class="modal hidden" id="about" role="dialog" aria-modal="true" aria-labelledby="about_title">
@@ -494,7 +416,93 @@
             </div>
         </div>
 
-
+        <!-- PRODUCT CARD TEMPLATE -->
+        <template id="product_card_template">
+            <li class="card">
+                <a class="card_image_link" href="#">
+                    <img class="card_image" src="" alt="">
+                </a>
+                <div class="card_body">
+                    <a class="card_title_link" href="#"><h3 class="card_title"></h3></a>
+                    <p class="card_rating"></p>
+                    <p class="card_price"></p>
+                </div>
+                <div class="card_actions">
+                    <a class="button button_quiet card_view" href="#">View</a>
+                    <button class="button button_icon card_add" type="button" aria-label="Add to cart">+</button>
+                </div>
+            </li>
+        </template>
+        <!-- CHECKBOX FILTER TEMPLATE -->
+        <template id="checkbox_filter_template">
+            <li class="checkbox_item">
+                <label class="checkbox_label">
+                    <input class="checkbox_input" type="checkbox" value="">
+                    <span class="checkbox_text"></span>
+                    <span class="checkbox_count"></span>
+                </label>
+            </li>
+        </template>
+        <!-- CHIP TEMPLATE -->
+        <template id="chip_template">
+            <li class="chip">
+                <span class="chip_text"></span>
+                <button class="chip_remove" type="button" aria-label="Remove filter">&times;</button>
+            </li>
+        </template>
+        <!-- DEPARTMENT TILE TEMPLATE -->
+        <template id="department_tile_template">
+            <li class="department_tile">
+                <a class="department_tile_link" href="#">
+                    <img class="department_tile_image" src="" alt="">
+                    <span class="department_tile_name"></span>
+                    <span class="department_tile_count"></span>
+                </a>
+            </li>
+        </template>
+        <!-- CART ROW TEMPLATE -->
+        <template id="cart_row_template">
+            <tr class="cart_row">
+                <td class="cart_col_remove">
+                    <button class="button button_icon button_danger cart_remove" type="button" aria-label="Remove item">&minus;</button>
+                </td>
+                <td class="cart_col_item">
+                    <div class="cart_item">
+                        <a class="cart_item_link" href="#">
+                            <img class="cart_item_image" src="" alt="">
+                        </a>
+                        <div class="cart_item_text">
+                            <a class="cart_item_title" href="#"></a>
+                            <p class="cart_item_category"></p>
+                        </div>
+                    </div>
+                </td>
+                <td class="cart_col_price" data-label="Price"></td>
+                <td class="cart_col_qty" data-label="Quantity">
+                    <input class="number_input number_input_small cart_quantity" type="number"
+                           min="1" step="1" value="1" aria-label="Quantity">
+                </td>
+                <td class="cart_col_subtotal" data-label="Subtotal"></td>
+            </tr>
+        </template>
+        <!-- REVIEW TEMPLATE -->
+        <template id="review_template">
+            <li class="review">
+                <div class="review_head">
+                    <p class="review_name"></p>
+                    <p class="review_stars"></p>
+                </div>
+                <p class="review_date"></p>
+                <p class="review_comment"></p>
+            </li>
+        </template>
+        <!-- SPEC ROW TEMPLATE -->
+        <template id="spec_row_template">
+            <div class="spec_row">
+                <dt class="spec_term"></dt>
+                <dd class="spec_value"></dd>
+            </div>
+        </template>
+        
     </body>
-    
 </html>
