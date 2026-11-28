@@ -32,11 +32,14 @@ import { BrowseView } from './views/browse.js';
 import { CartView } from './views/cart.js';
 import { HomeView } from './views/home.js';
 import { ProductView } from './views/product.js';
-import { Router} from './router.js';
+import { Router } from './router.js';
 import {
   el,
   setRouter,
-  navigate
+  navigate,
+  hideViews,
+  bindModalPanels,
+  bindCartBadge
 } from './helpers.js';
 
 /** ---- api ----  */
@@ -48,9 +51,11 @@ const API_URL = 'https://dummyjson.com/products?limit=100'; // import catalogue 
 
 /** ---- main ----  */
 
- 
+
 // Main application function. Initializes the shopping app.
 function shoppingApp() {
+
+  hideViews(); // Hide all views initially.
 
   // Select the main content area of the page.
   const mainElement = document.querySelector('main');
@@ -58,7 +63,7 @@ function shoppingApp() {
   // Create the status panel for displaying messages to the user.
   const panel = el('section', 'status_panel');
   panel.appendChild(el('p', 'status_message'));
-  panel.appendChild(el('p', 'status_detail')); 
+  panel.appendChild(el('p', 'status_detail'));
 
   mainElement.appendChild(panel);   // Add the status panel to the main content area.
 
@@ -82,11 +87,14 @@ function shoppingApp() {
 
       console.log('Fetched products from API: ' + products.length + ' products.');
 
-      return new Product(products, false); // Create a new Product instance with the fetched products
+      return new Product(products, false);
     })
     .then((catalogue) => {
 
-       // The cart starts empty (no stored data is read here).
+      // Remove the status panel once the catalogue has been loaded.
+      panel.parentNode.removeChild(panel);
+
+      // The cart starts empty (no stored data is read here).
       const cart = new ShoppingCart([]);
 
       // Function to handle adding a product to the cart.
@@ -105,21 +113,27 @@ function shoppingApp() {
 
       // Initialize the router with the defined views.
       const router = new Router(views);
- 
-      // Register the router for use in the views.
-      setRouter(router);
 
-      // Requirement 3: the home view is the one shown first.
-      router.start('home');
+      setRouter(router); // Register the router for view callbacks.
+
+      bindModalPanels(); // Bind the modal panels for the about dialog.
+
+      bindCartBadge(cart); // Update the cart badge with the current cart count.
+
+      router.start('home'); // Requirement 3: the home view is the one shown first.
 
       console.log('App loaded successfully.' + ' Router started with view: ' + router.currentName);
     })
     .catch((error) => {
-        console.log('Could not load the product catalogue.', error);
-        panel.classList.add('status_panel_error');
-        panel.querySelector('.status_message').textContent = 'The catalogue could not be loaded';
-        panel.querySelector('.status_detail').textContent = 'Check your connection and reload the page.';
+      panel.classList.add('status_panel_error');
+      panel.querySelector('.status_message').textContent = 'The catalogue could not be loaded';
+      panel.querySelector('.status_detail').textContent = 'Check your connection and reload the page.';
 
+      console.log('Could not load the product catalogue.', error);
+
+      if (panel && panel.parentNode) {
+        panel.parentNode.removeChild(panel);
+      }
     });
 }
 

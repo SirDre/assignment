@@ -50,6 +50,7 @@ export class ShoppingCart {
    */
   clear() {
     this.lines = [];
+    this.save();
   }
 
   /**
@@ -75,16 +76,23 @@ export class ShoppingCart {
   }
 
   /**
+   * Registers a function to run whenever the cart changes.
+   */
+  subscribe(listener) {
+    this.listeners.push(listener);
+  }
+
+  /**
    * Loads the cart from local storage.
    */
-  load() { 
+  load() {
     console.log('Cart loaded API ' + this.lines.length + ' items.');
   }
 
   /**
    * Saves the cart to local storage.
    */
-  save() { 
+  save() {
     console.log('Cart saved API ' + this.lines.length + ' items.');
     for (let listener of this.listeners) {
       listener();
@@ -92,10 +100,11 @@ export class ShoppingCart {
   }
 
   /**
-   * Add a product, increasing the quantity when it is already in the cart.
-   */
+  * Adds a product, increasing the quantity when it is already in the cart. 
+  */
   add(id, quantity) {
-    let amount = (quantity === undefined) ? 1 : quantity;
+    let amount = this.normalise(quantity === undefined ? 1 : quantity);
+
     let empty = "";
 
     for (let line of this.lines) {
@@ -114,9 +123,10 @@ export class ShoppingCart {
   }
 
   /**
-   * Remove one product from the cart entirely.
+   * Removes one product from the cart entirely.
    */
   remove(id) {
+    // Iterate backwards through the lines to safely remove the matching product.
     for (let i = this.lines.length - 1; i >= 0; i--) {
       if (this.lines[i].id === id) {
         this.lines.splice(i, 1);
@@ -125,11 +135,12 @@ export class ShoppingCart {
     this.save();
   }
 
-
   /**
-   * Set quantity for a specific product in the cart
+   * Sets the quantity for a specific product in the cart.
    */
   setQuantity(id, quantity) {
+    let line;
+
     for (let item of this.lines) {
       if (item.id === id) {
         line = item;
@@ -138,7 +149,7 @@ export class ShoppingCart {
     }
 
     if (line) {
-      line.quantity = quantity;
+      line.quantity = this.normalise(quantity);
       this.save();
     }
   }
@@ -147,11 +158,22 @@ export class ShoppingCart {
   /**
    * Returns the line items for the cart, combining saved lines with current product data.
    * Lines whose product is no longer in the catalogue are ignored.
+   * Each line item includes the product, quantity, and subtotal.
    */
   lineItems(catalogue) {
     let items = [];
 
- 
+    // Iterate over the saved lines and match them with the catalogue products.
+    for (let line of this.lines) {
+      let product = catalogue.byId(line.id);
+      if (product) {
+        items.push({
+          product: product,
+          quantity: line.quantity,
+          subtotal: product.price * line.quantity
+        });
+      }
+    }
     return items;
   }
 
@@ -161,10 +183,28 @@ export class ShoppingCart {
    */
   merchandiseTotal(catalogue) {
     let total = 0;
- 
+
+    for (let item of this.lineItems(catalogue)) {
+      total += item.subtotal;
+    }
     return total;
   }
 
+  /**
+   * Returns the flat shipping rate for the given method and destination.
+   * 
+   */
+  shippingRate(method, destination) {
+    let ratesForMethod = SHIPPING_RATES[method];
+    if (ratesForMethod === undefined) {
+      return 0;
+    }
+    let rate = ratesForMethod[destination];
+    if (rate === undefined) {
+      return 0;
+    }
+    return rate;
+  }
 
   /**
    * Calculates the totals for the cart, including merchandise, shipping, tax, and overall total.
@@ -194,10 +234,4 @@ export class ShoppingCart {
       taxed: taxed
     };
   }
-
-
-
-
-
-
 }
