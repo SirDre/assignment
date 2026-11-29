@@ -28,14 +28,26 @@ import {
   FREE_SHIPPING_THRESHOLD,
   CANADIAN_TAX_RATE
 } from '../helpers.js';
+import { 
+  STORAGE_KEY_CART, 
+  readJson, 
+  writeJson 
+} from '../storage.js';
 
 // ShoppingCart class manages the cart lines, persistence, and calculations.
 export class ShoppingCart {
 
   // Initializes the shopping cart with optional lines and an empty listener list.
   constructor(lines) {
-    this.lines = lines ? lines : [];
-    this.listeners = [];
+    this.lines = []; // Array of cart line items, each with an id and quantity.
+    this.listeners = []; // List of functions to call when the cart changes.
+
+    // If no lines are provided, attempt to load from local storage.
+    if (Array.isArray(lines)) {
+      this.lines = lines;
+    } else {
+      this.load();
+    }
   }
 
   /**
@@ -86,14 +98,31 @@ export class ShoppingCart {
    * Loads the cart from local storage.
    */
   load() {
-    console.log('Cart loaded API ' + this.lines.length + ' items.');
+    const storage = readJson(STORAGE_KEY_CART);
+    
+    this.lines = [];
+
+    if (Array.isArray(storage)) {      
+      for (let line of storage) {
+        this.lines.push({
+          id: line.id,
+          quantity: this.normalise(line.quantity)
+        });
+      }
+    }
+
+    console.log('Cart loaded from localStorage: ' + this.lines.length + ' items.');
   }
 
   /**
-   * Saves the cart to local storage.
+   * Saves the cart to local storage and notifies listeners.
    */
   save() {
-    console.log('Cart saved API ' + this.lines.length + ' items.');
+    writeJson(STORAGE_KEY_CART, this.lines); // Save the current cart lines to local storage.
+    
+    console.log('Cart saved to localStorage: ' + this.lines.length + ' items.');
+    
+    // Notify all subscribed listeners that the cart has changed.
     for (let listener of this.listeners) {
       listener();
     }

@@ -290,7 +290,9 @@ export class ProductView {
             stock = 0;
         }
 
+        // Reset stock badge classes before updating.
         stockBadge.classList.remove('stock_badge_in', 'stock_badge_out');
+
         if (stock > 0) {
             stockBadge.textContent = 'In stock';
             stockBadge.classList.add('stock_badge_in');
@@ -372,8 +374,8 @@ export class ProductView {
             node.querySelector('.spec_term').textContent = row[0];
             node.querySelector('.spec_value').textContent = row[1];
 
-            console.log(`Rendered specification row: ${row[0]} - ${row[1]}`);
             list.appendChild(node);
+            console.log(`Rendered specification row: ${row[0]} - ${row[1]}`);
         }
         console.log(`Rendered specifications for product: ${product.title}`);
     }

@@ -41,16 +41,15 @@ import {
   bindModalPanels,
   bindCartBadge
 } from './helpers.js';
+import {
+  readJson,
+  writeJson,
+  API_URL,
+  STORAGE_KEY_CATALOGUE
+} from './storage.js';
 
-/** ---- api ----  */
-
-
-// API endpoint for fetching the product catalogue.
-const API_URL = 'https://dummyjson.com/products?limit=100'; // import catalogue from '../data/data-minifed.json' with { type: 'json' };
- 
 
 /** ---- main ----  */
-
 
 // Main application function. Initializes the shopping app.
 function shoppingApp() {
@@ -67,35 +66,43 @@ function shoppingApp() {
 
   mainElement.appendChild(panel);   // Add the status panel to the main content area.
 
-  // Load the product catalogue from the API.
-  fetch(API_URL) // Fetch the product data from the API
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error('API responded with ' + response.status + ' ' + response.statusText + '.');
-      }
+  // Load the cached catalogue, or fetch and cache it when localStorage is empty.
+  const storedProducts = readJson(STORAGE_KEY_CATALOGUE);
 
-      return response.json();
-    })
-    .then((payload) => {
-      // Extract the products array from the payload.
-      let products = Array.isArray(payload.products) ? payload.products : [];
+  // Use cached products, otherwise fetch from the API and cache them.
+  const cataloguePromise = Array.isArray(storedProducts)
+    ? Promise.resolve(storedProducts)
+    : fetch(API_URL)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('API responded with ' + response.status + ' ' + response.statusText + '.');
+        }
+        return response.json();
+      })
+      .then((payload) => {
+        let products = Array.isArray(payload.products) ? payload.products : [];
 
-      // Ensure that there are products returned from the API.
-      if (products.length === 0) {
-        throw new Error('API returned no products.');
-      }
+        if (products.length === 0) {
+          throw new Error('API returned no products.');
+        }
 
-      console.log('Fetched products from API: ' + products.length + ' products.');
+        writeJson(STORAGE_KEY_CATALOGUE, products);
 
+        return products;
+      });
+
+  cataloguePromise
+    .then((products) => {
+      console.log('Loaded ' + products.length + ' products from ' + (Array.isArray(storedProducts) ? 'localStorage.' : 'API.'));
       return new Product(products, false);
     })
     .then((catalogue) => {
 
       // Remove the status panel once the catalogue has been loaded.
-      panel.parentNode.removeChild(panel);
+       panel.parentNode.removeChild(panel);
 
-      // The cart starts empty (no stored data is read here).
-      const cart = new ShoppingCart([]);
+      // Restore the cart from localStorage, or start with an empty cart.
+      const cart = new ShoppingCart();
 
       // Function to handle adding a product to the cart.
       const addToCart = (product) => {
