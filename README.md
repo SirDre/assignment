@@ -17,9 +17,14 @@ A complete storefront that lives in one HTML page:
  - show a Cart view that totals merchandise, applies flat-rate shipping by method and destination.
  - optional: charges 5% tax on Canadian orders, and ships free over $300
 
-## Load the catalogue with fetch
-  ### Know the shape of what is fetch: https://dummyjson.com/products?limit=100
-  
+
+## Data
+
+Products come from the DummyJSON products API (`https://dummyjson.com/products?limit=100`), fetched once on first load and
+then cached in `localStorage` under `ag_store_catalogue`.
+
+Later visits read the cache, so the catalogue appears instantly and the API is not called again.
+
   Fetch envelope, not an array:
   ``` 
     {
@@ -34,17 +39,17 @@ A complete storefront that lives in one HTML page:
 
 ```
 assignment/
-  index.html
-  helpers.js       helpers: imported and shared functions and constants
+  index.html       template: all four views, the dialogs and elements
+  helpers.js       helpers: shared UI, formatting, sorting, modals, toasts 
   main.js          main: entry point to fetch, wire everything up
   router.js        router: shows one view, hides the rest
-  storage.js       localStorage: Catalogue stored/fetches in localStorage  
+  storage.js       localStorage: catalogue stored/fetches in localStorage  
   assets/
     data/
       data-minifed.json
       data-pretty.json
     css/
-      style.css
+      style.css        design tokens and all styling
     js/
       models/
         product.js     catalogue: query, filter, count
@@ -56,6 +61,25 @@ assignment/
         product.js     product: one product in detail
         cart.js        cart: the cart table and summary
 ```
+
+
+## Cart calculations
+
+The cart persists in `localStorage` under `ag_store_cart`. 
+
+
+| Method | Canada | USA / Mexico | International |
+| --- | --- | --- | --- |
+| Standard | $10 | $15 | $20 |
+| Express | $25 | $25 | $30 |
+| Priority | $35 | $50 | $50 |
+
+- **Free shipping** on merchandise totals over **$300**.
+- **Tax** is 5% and is charged on Canadian destinations only.
+
+Checkout confirms the order total, empties the cart and returns.
+
+Only the product id and quantity are stored. Titles, prices and thumbnails are looked up from the catalogue when the cart is drawn, so a saved cart can never show a old price.
 
 ## References:
 
