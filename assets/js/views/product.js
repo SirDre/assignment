@@ -1,7 +1,8 @@
 /**
  * AG Store - Assignment 2
  *
- * Single product view: gallery, details, specifications/reviews tabs and a strip of related products.
+ * Single product view: gallery, details, specifications/reviews tabs and a
+ * strip of related products from the same department.
  *
  * Reference:
  *   - Assignment 2 specification
@@ -25,9 +26,13 @@ import {
     emptyElement,
     formatDate,
     formatPrice,
+    formatTitle,
     openModal,
     setImage,
-    starsElement
+    starsElement,
+    sortProducts,
+    renderProductGrid,
+    showToast
 } from '../helpers.js';
 
 
@@ -78,6 +83,7 @@ export class ProductView {
         this.renderDetails(product);
         this.renderSpecifications(product);
         this.renderReviews(product);
+        this.renderRelated(product);
 
         this.quantityInput.value = 1;
         this.selectTab('specs');
@@ -134,7 +140,7 @@ export class ProductView {
         this.cart.add(this.product.id, quantity);
 
         const unit = quantity === 1 ? 'item' : 'items';
-        console.log(`Added ${quantity} ${unit} of ${this.product.title} to your cart.`);
+        showToast(`Added ${quantity} ${unit} of ${this.product.title} to your cart.`);
     }
 
 
@@ -143,7 +149,7 @@ export class ProductView {
      */
     showImage(source) {
 
-        this.mainImage.src = source;
+        setImage(this.mainImage, source, this.mainImage.alt, document.querySelector('#product_image_button'));
 
         // Update the active thumbnail button to match the displayed image.
         for (let button of this.thumbList.querySelectorAll('.product_thumb_button')) {
@@ -200,7 +206,7 @@ export class ProductView {
 
         let crumbs = [
             { label: 'Home', view: 'home', param: '' },
-            { label: (product.category), view: 'browse', param: product.category },
+            { label: formatTitle(product.category), view: 'browse', param: product.category },
             { label: product.title, view: '', param: '' }
         ];
 
@@ -237,9 +243,11 @@ export class ProductView {
             images = product.images;
         }
 
+        const frame = document.querySelector('#product_image_button');
+
         media.classList.remove('no_image'); // Remove the no_image class if it was previously set.
 
-        setImage(this.mainImage, images[0], product.title, media);
+        setImage(this.mainImage, images[0], product.title, frame);
 
         emptyElement(this.thumbList); // Clear any existing thumbnail items.
 
@@ -273,7 +281,7 @@ export class ProductView {
      * Renders the product details including title, price, rating, tags, stock, and description.
      */
     renderDetails(product) {
-        document.querySelector('#product_category').textContent = (product.category);
+        document.querySelector('#product_category').textContent = formatTitle(product.category);
         document.querySelector('#product_title').textContent = product.title;
         document.querySelector('#product_price').textContent = formatPrice(product.price);
 
@@ -378,6 +386,65 @@ export class ProductView {
             console.log(`Rendered specification row: ${row[0]} - ${row[1]}`);
         }
         console.log(`Rendered specifications for product: ${product.title}`);
+    }
+
+    /**
+     * Renders the "More from this department" strip, showing related products from the same category.
+     */
+    renderRelated(product) {
+
+        // Select the related products section elements.
+        let section = document.querySelector('#related_section');
+        let grid = document.querySelector('#related_grid');
+        let title = document.querySelector('#related_title');
+        let link = document.querySelector('#related_link');
+
+        // Initialize the related products array and callbacks for viewing and adding to cart.
+        let related = [];
+        let count = this.catalogue.relatedCount;
+        let onView = (e) => this.navigate('product', e.id);
+        let onAddToCart = (e) => {
+            this.cart.add(e.id, 1);
+            showToast(`Added ${e.title} to your cart.`);
+        };
+
+        // Everything in this department, best rated first.
+        const sameCategory = this.catalogue.filter({
+            name: '',
+            categories: [product.category],
+            ratings: [],
+            priceOver: null,
+            priceUnder: null
+        });
+
+        let ranked = sortProducts(sameCategory, 'rating');
+
+        // The product being viewed is never its own related product.
+        for (let candidate of ranked) {
+            if (candidate.id !== product.id && related.length < count) {
+                related.push(candidate);
+            }
+        }
+
+        // A one-product department has nothing to suggest.
+        if (related.length === 0) {
+            section.classList.add('hidden');
+            emptyElement(grid);
+            return;
+        }
+
+        // Show the related products section and set the title.
+        section.classList.remove('hidden');
+        title.textContent = `More in ${formatTitle(product.category)}`;
+
+        // "See everything" opens Browse already filtered to this department.
+        link.dataset.param = product.category;
+        link.addEventListener('click', (e) => this.navigate('browse', { category: product.category })); // Navigate to the browse page filtered by this category.
+
+        console.log(`Rendered ${related.length} related products for: ${product.title}`);
+
+        // Render the related products grid with the appropriate callbacks.
+        renderProductGrid(grid, related, onView, onAddToCart);
     }
 
     /**
