@@ -70,7 +70,9 @@
                     </div>
 
                     <div class="hero_media">
-                        <img class="hero_image" id="hero_image" src="" alt="">
+                        <span class="hero_frame" id="hero_frame">
+                            <img class="hero_image" id="hero_image" src="" alt="">
+                        </span>
                         <p class="hero_caption" id="hero_caption"></p>
                     </div>
                 </section>
@@ -99,7 +101,7 @@
                 <!-- Filter sidebar -->
                 <section id="filter">
                     <div class="filter_header">
-                        <h2 class="filter_title">Departments</h2>
+                        <h2 class="filter_title">Filters</h2>
                         <button class="link_button" type="button" data-action="clear_filters">Clear all</button>
                     </div>
 
@@ -239,7 +241,16 @@
                         <ul class="review_list" id="review_list"></ul>
                     </div>
                 </section>
-                
+
+                <!-- RELATED PRODUCTS -->
+                <section class="home_section hidden" id="related_section">
+                    <div class="section_header">
+                        <h2 class="section_title" id="related_title">More from this department</h2>
+                        <a class="section_link" href="#" id="related_link" data-view="browse" data-param="">See everything</a>
+                    </div>
+                    <ul class="product_grid product_grid_featured" id="related_grid"></ul>
+                </section>
+
             </article>
 
             <!-- SHOPPING CART VIEW (requirement 11) -->
@@ -247,7 +258,10 @@
 
                 <div class="results_header">
                     <h1 class="results_title">Shopping Cart</h1>
-                    <p class="results_count" id="cart_summary_line"></p>
+                    <div class="results_tools">
+                        <p class="results_count" id="cart_summary_line"></p>
+                        <button class="link_button" type="button" id="empty_cart_button">Empty cart</button>
+                    </div>
                 </div>
 
                 <div class="cart_layout">
@@ -427,6 +441,9 @@
             </div>
         </div>
 
+        <!-- TOAST NOTIFICATIONS -->
+        <div class="toast_region" id="toast_region" role="status" aria-live="polite"></div>
+
         <!-- PRODUCT CARD TEMPLATE -->
         <template id="product_card_template">
             <li class="card">
@@ -465,7 +482,9 @@
         <template id="department_tile_template">
             <li class="department_tile">
                 <a class="department_tile_link" href="#">
-                    <img class="department_tile_image" src="" alt="">
+                    <span class="department_tile_media">
+                        <img class="department_tile_image" src="" alt="">
+                    </span>
                     <span class="department_tile_name"></span>
                     <span class="department_tile_count"></span>
                 </a>

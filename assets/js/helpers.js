@@ -24,21 +24,6 @@
  * Author: Andre Gardiner
  */
 
-// Shipping methods offered in the cart view, in display order. 
-export const SHIPPING_METHODS = {
-  standard: 'Standard',
-  express: 'Express',
-  priority: 'Priority'
-};
-
-// Shipping destinations offered in the cart view, in display order. 
-export const DESTINATIONS = {
-  canada: 'Canada',
-  usa: 'United States',
-  mexico: 'Mexico',
-  international: 'International'
-};
-
 // Flat shipping cost in dollars, looked up by [method][destination]. Object literals.
 export const SHIPPING_RATES = {
   standard: { canada: 10, usa: 15, mexico: 15, international: 20 },
@@ -58,18 +43,35 @@ export const DEFAULT_ORDER = 'name';
 // Sales tax rate, charged on Canadian destinations only.
 export const CANADIAN_TAX_RATE = 0.05;
 
-// Free shipping threshold in dollars.
+// Free shipping threshold in dollars: orders over this amount ship free.
 export const FREE_SHIPPING_THRESHOLD = 300;
+
+// How many products to show in the "More from this department" strip.
+export const RELATED_COUNT = 5;
+
+// How long a toast notification stays on screen, in milliseconds.
+export const TOAST_TIMEOUT = 3600;
+
+
+// The id of the panel that is open, so Escape knows what to close.
+let openPanelId = null;
+
+// The element that opened the currently open panel, so focus can be returned when it closes.
+let panelOpener = null;
 
 
 /** ---- Router ----  */
 
-/**
- * The router instance used for navigation between views.
- */
+// The router instance used for navigation between views.
 let ROUTER = null;
 
- 
+/**
+ * Registers the active router for callbacks passed to the views.
+ */
+export function setRouter(router) {
+  ROUTER = router;
+}
+
 /**
  * Navigates to a different view using the router.
  */
@@ -77,13 +79,6 @@ export function navigate(view, param) {
   if (ROUTER) {
     ROUTER.show(view, param);
   }
-}
-
-/**
- * Registers the active router for callbacks passed to the views.
- */
-export function setRouter(router) {
-  ROUTER = router;
 }
 
 
@@ -136,7 +131,6 @@ export function emptyElement(node) {
 
 /**
  * Compares two strings for alphabetical order, case-insensitive.
- * 
  */
 export function compareText(a, b) {
   const first = ('' + a).toLowerCase();
@@ -200,28 +194,43 @@ export function compareProducts(first, second, order) {
 
 
 /**
- * Sets the source and alt text for an image, and marks a placeholder if loading fails.
+ * Sets the source and alt text for an image, handling error states and placeholders.
  */
 export function setImage(image, source, alt, placeholderTarget) {
-  let target = placeholderTarget;
+  let target = placeholderTarget ? placeholderTarget : image.parentNode;
 
-  if (!target) {
-    target = image.parentNode;
-  }
-
+  // If a placeholder target is provided, ensure it is visible initially.
   if (target) {
     target.classList.remove('no_image');
   }
 
-  /* The src and alt properties of an <img> element. */
-  image.src = source ? source : '';
   image.alt = alt;
-  image.addEventListener('error', function () {
+
+  // Remove any previous error listener to prevent multiple triggers.
+  if (image.errorListener) {
+    image.removeEventListener('error', image.errorListener);
+    image.errorListener = null;
+  }
+
+  // No picture to show at all: go straight to the placeholder.
+  if (!source) {
     if (target) {
       target.classList.add('no_image');
     }
-  });
+    image.removeAttribute('src');
+    return;
+  }
+  // Set up error listener for the image.
+  image.errorListener = function () {
+    if (target) {
+      target.classList.add('no_image');
+    }
+  };
 
+  image.addEventListener('error', image.errorListener);
+
+  // render the image by setting its source last.
+  image.src = source;
 }
 
 
@@ -259,8 +268,9 @@ export function renderProductGrid(gridElement, products, onView, onAddToCart) {
     let viewButton = card.querySelector('.card_view');
     let addButton = card.querySelector('.card_add');
 
-    // Set product image
-    setImage(image, product.thumbnail, product.title, card);
+    // Set product image. The link around the picture is the placeholder
+    // target so the overlay never covers the View and Add buttons below it.
+    setImage(image, product.thumbnail, product.title, imageLink);
 
     // Set title text
     if (title) {
@@ -277,6 +287,7 @@ export function renderProductGrid(gridElement, products, onView, onAddToCart) {
     if (imageLink) {
       imageLink.addEventListener('click', (event) => {
         event.preventDefault();
+        event.stopPropagation();
         onView(product);
       });
     }
@@ -368,35 +379,92 @@ export function starsElement(rating, number) {
 
 
 
-/** ---- Modal panels ----  */
+/** ---- Toast notifications ----  */
 
 /**
- * Binds modal panel opening and closing to all data-dialog and data-close buttons on the page, as well as backdrop clicks.
+ * Shows a short confirmation message in the bottom corner of the page.
+ * The toast region is marked aria-live="polite" in the markup so that screen readers announce new messages without stealing focus.
+ */
+export function showToast(message, variant) {
+
+  const region = document.querySelector('#toast_region');
+  const toast = el('div', variant ? `toast toast_${variant}` : 'toast'); // `variant` is optional: pass 'danger' for a removal 
+
+  if (!region) {
+    console.log(message);
+    return;
+  }
+  // Append the message text to the toast element.
+  toast.appendChild(el('span', 'toast_text', message));
+  
+  // Declared before it is used by the timer below.
+  const removeToast = function () {
+    if (toast.parentNode) {
+      toast.parentNode.removeChild(toast);
+    }
+  };
+  // Append the toast to the region and set up automatic removal after the timeout.
+  region.appendChild(toast);
+
+  // Only the newest few messages are worth keeping on screen.
+  while (region.children.length > 3) {
+    region.removeChild(region.firstChild);
+  }
+
+  window.setTimeout(removeToast, TOAST_TIMEOUT);
+}
+
+
+/** ---- Modal panels ----  */
+
+
+/**
+ * Finds the closest ancestor element (including the clicked element itself) that has the specified data attribute.
+ */
+function findDataTarget(clicked, name) {
+  let node = clicked;
+
+  while (node && node.dataset) {
+    if (node.dataset[name]) {
+      return node;
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+/**
+ * Binds modal panel opening and closing behavior to the page.
  */
 export function bindModalPanels() {
-  // Open modal when data-dialog button is clicked
   document.addEventListener('click', (e) => {
-    const dialogId = e.target.dataset.dialog;
-    if (dialogId) {
-      openModal(dialogId);
+    // Open: any element carrying data-dialog.
+    const opener = findDataTarget(e.target, 'dialog');
+    if (opener) {
+      panelOpener = opener;
+      openModal(opener.dataset.dialog);
+      return;
+    }
+
+    // Close: any element carrying data-close.
+    const closer = findDataTarget(e.target, 'close');
+    if (closer) {
+      closeModal(closer.dataset.close);
+      return;
+    }
+
+    // Close: a click that lands on the dimmed backdrop itself, which is the
+    // only time event.target is the .modal element rather than something in it.
+    if (e.target.classList.contains('modal') && e.target.id) {
+      closeModal(e.target.id);
     }
   });
 
-  // Close modal when data-close button is clicked
-  document.addEventListener('click', (e) => {
-    const closeId = e.target.dataset.close;
-    if (closeId) {
-      closeModal(closeId);
-    }
-  });
-
-  // Close modal when clicking on the backdrop (outside the panel)
-  document.addEventListener('click', (e) => {
-    if (e.target.classList.contains('modal')) {
-      const modalId = e.target.id;
-      if (modalId) {
-        closeModal(modalId);
-      }
+  // Escape closes whichever panel is open, which is what a dialog is expected
+  // to do and what the browser would give for free with a real <dialog>.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && openPanelId) {
+      closeModal(openPanelId);
     }
   });
 }
@@ -415,17 +483,48 @@ export function bindCartBadge(cart) {
 }
 
 /**
- * Shows a modal panel. 
+ * Shows a modal panel and moves focus into it.
  */
 export function openModal(id) {
-  document.querySelector('#' + id).classList.remove('hidden');
+  const panel = document.querySelector('#' + id);
+
+  if (!panel) {
+    return;
+  }
+
+  panel.classList.remove('hidden');
+  openPanelId = id;
+
+  // The page behind a panel should not scroll while the panel is over it.
+  document.body.classList.add('modal_open');
+
+  const first = panel.querySelector('button, [href], input, select');
+  if (first) {
+    first.focus();
+  }
 }
 
 /**
- * Hides a modal panel. 
+ * Hides a modal panel and hands focus back to whatever opened it.
  */
 export function closeModal(id) {
-  document.querySelector('#' + id).classList.add('hidden');
+  const panel = document.querySelector('#' + id);
+
+  if (!panel) {
+    return;
+  }
+
+  panel.classList.add('hidden');
+
+  if (openPanelId === id) {
+    openPanelId = null;
+    document.body.classList.remove('modal_open');
+
+    if (panelOpener) {
+      panelOpener.focus();
+      panelOpener = null;
+    }
+  }
 }
 
 /**

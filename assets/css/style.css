@@ -15,7 +15,8 @@
  *   11. Shopping cart view
  *   12. Footer
  *   13. Dialogs
- *   14. Responsive
+ *   14. Toast notifications
+ *   15. Responsive
  *
  * Reference:
  *   - Assignment 2 specification
@@ -31,19 +32,19 @@
 
 :root {
     /* Neutrals */
-    --ink: #202124; 
-    --ink-soft: #5f6368; 
-    --ink-faint: #70757a; 
+    --ink: #202124;
+    --ink-soft: #5f6368;
+    --ink-faint: #70757a;
     --paper: #ffffff;
-    --surface: #ffffff; 
-    --sunk: #f1f3f4; 
-    --line: #e8eaed; 
-    --line-strong: #dadce0; 
-    
+    --surface: #ffffff;
+    --sunk: #f1f3f4;
+    --line: #e8eaed;
+    --line-strong: #dadce0;
+
     /* Interactive accent color */
     --accent: #1a73e8;
-    --accent-strong: #174ea6; 
-    --accent-soft: #e8f0fe; 
+    --accent-strong: #174ea6;
+    --accent-soft: #e8f0fe;
 
     /* The four Google brand colours, used as accents only */
     --brand-blue: #4285f4;
@@ -52,10 +53,10 @@
     --brand-green: #34a853;
 
     /* Status colours, each with a pale tint for badge backgrounds */
-    --gold: var(--brand-yellow);  
-    --green: #137333;  
+    --gold: var(--brand-yellow);
+    --green: #137333;
     --green-soft: #e6f4ea;
-    --danger: #c5221f;            
+    --danger: #c5221f;
     --danger-soft: #fce8e6;
     --focus: var(--accent);
 
@@ -165,7 +166,10 @@ button {
     white-space: nowrap;
 }
 
-/* --- 3.1 no image placeholder --- */
+/* --- 3.1 no image placeholder ---
+   Only ever put .no_image on the element that frames the picture itself. The
+   overlay below fills its box, so on a whole card it would cover the View and
+   Add buttons; pointer-events: none keeps it harmless either way. */
 .no_image {
     position: relative;
     background-color: var(--sunk);
@@ -181,6 +185,7 @@ button {
     inset: 0;
     display: grid;
     place-items: center;
+    pointer-events: none;
     color: var(--ink-faint);
     font-size: 0.72rem;
     letter-spacing: 0.08em;
@@ -633,14 +638,19 @@ main {
     gap: var(--space-3);
 }
 
+.hero_frame {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    overflow: hidden;
+}
+
 .hero_image {
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: contain;
     padding: var(--space-5);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background-color: var(--surface);
 }
 
 .hero_caption {
@@ -692,12 +702,17 @@ main {
     border-top-color: var(--brand-green);
 }
 
+.department_tile_media {
+    display: block;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
 .department_tile_image {
     width: 100%;
     aspect-ratio: 16 / 10;
     object-fit: contain;
     background-color: var(--sunk);
-    border-radius: var(--radius-sm);
 }
 
 .department_tile_name {
@@ -771,6 +786,9 @@ main {
     font-size: 0.95rem;
     font-weight: 500;
     line-height: 1.35;
+    /* Two lines are reserved whether or not the title needs them, so the price
+       and the buttons sit on the same line across every card in a row. */
+    min-height: calc(2 * 1.35em);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -896,7 +914,7 @@ main {
     flex: 1;
 }
 
-.checkbox_input:checked + .checkbox_text {
+.checkbox_input:checked+.checkbox_text {
     font-weight: 600;
     color: var(--accent);
 }
@@ -931,7 +949,12 @@ main {
 .results_tools {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-4);
+}
+
+/* Inside the cart heading the count already carries its own top margin. */
+.results_tools .results_count {
+    margin-top: 0;
 }
 
 .results_tools .select_input {
@@ -1028,7 +1051,7 @@ main {
     color: var(--ink-faint);
 }
 
-.breadcrumb_item + .breadcrumb_item::before {
+.breadcrumb_item+.breadcrumb_item::before {
     content: "/";
     margin-right: var(--space-2);
     color: var(--line-strong);
@@ -1321,6 +1344,17 @@ main {
     margin-top: var(--space-2);
     color: var(--ink-soft);
     font-size: 0.9rem;
+}
+
+
+#related_section {
+    margin-top: var(--space-7);
+}
+
+/* Four across at most, so the strip reads as a suggestion rather than a
+   second catalogue competing with the product above it. */
+.product_grid_featured {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
 }
 
 
@@ -1690,7 +1724,82 @@ footer {
 
 
 
-/* --- 14 responsive --- */
+/* --- 14 toast notifications --- */
+
+
+.toast_region {
+    position: fixed;
+    right: var(--space-5);
+    bottom: var(--space-5);
+    z-index: 80;
+    display: grid;
+    gap: var(--space-2);
+    justify-items: end;
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: min(90vw, 24rem);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-left: 4px solid var(--green);
+    border-radius: var(--radius-sm);
+    background-color: var(--ink);
+    color: var(--paper);
+    font-size: 0.88rem;
+    box-shadow: var(--shadow-float);
+    pointer-events: auto;
+    animation: toast_in 180ms ease-out;
+}
+
+.toast_danger {
+    border-left-color: var(--brand-red);
+}
+
+.toast_text {
+    flex: 1;
+}
+
+.toast_close {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgb(255 255 255 / 14%);
+    color: var(--paper);
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.toast_close:hover {
+    background-color: rgb(255 255 255 / 28%);
+}
+
+@keyframes toast_in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal_open {
+    overflow: hidden;
+}
+
+
+/* --- 15 responsive --- */
 
 @media (max-width: 1000px) {
     #browse {
@@ -1821,6 +1930,21 @@ footer {
         gap: var(--space-1);
     }
 
+    .toast_region {
+        right: var(--space-3);
+        left: var(--space-3);
+        bottom: var(--space-3);
+        justify-items: stretch;
+    }
+
+    .toast {
+        max-width: none;
+    }
+
+    .results_tools {
+        flex-wrap: wrap;
+    }
+
     footer {
         grid-template-columns: 1fr;
         gap: var(--space-5);
@@ -1829,6 +1953,7 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
