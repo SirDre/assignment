@@ -39,11 +39,13 @@ import {
   navigate,
   hideViews,
   bindModalPanels,
-  bindCartBadge
+  bindCartBadge,
+  showToast
 } from './helpers.js';
 import {
   readJson,
   writeJson,
+  removeItem,
   API_URL,
   STORAGE_KEY_CATALOGUE
 } from './storage.js';
@@ -61,18 +63,19 @@ function shoppingApp() {
 
   // Create the status panel for displaying messages to the user.
   const panel = el('section', 'status_panel');
-  panel.appendChild(el('p', 'status_message'));
-  panel.appendChild(el('p', 'status_detail'));
+  panel.appendChild(el('p', 'status_message', 'Loading the catalogue'));
+  panel.appendChild(el('p', 'status_detail', 'One moment while the products are fetched.'));
 
   mainElement.appendChild(panel);   // Add the status panel to the main content area.
 
   // Load the cached catalogue, or fetch and cache it when localStorage is empty.
   const storedProducts = readJson(STORAGE_KEY_CATALOGUE);
 
+  // Determine if there is a valid cached catalogue.
+  const cached = Array.isArray(storedProducts) && storedProducts.length > 0;
+
   // Use cached products, otherwise fetch from the API and cache them.
-  const cataloguePromise = Array.isArray(storedProducts)
-    ? Promise.resolve(storedProducts)
-    : fetch(API_URL)
+  const cataloguePromise = cached ? Promise.resolve(storedProducts) : fetch(API_URL)
       .then((response) => {
         if (!response.ok) {
           throw new Error('API responded with ' + response.status + ' ' + response.statusText + '.');
@@ -86,15 +89,15 @@ function shoppingApp() {
           throw new Error('API returned no products.');
         }
 
-        writeJson(STORAGE_KEY_CATALOGUE, products);
+        writeJson(STORAGE_KEY_CATALOGUE, products); // Cache the fetched products.
 
         return products;
       });
 
   cataloguePromise
     .then((products) => {
-      console.log('Loaded ' + products.length + ' products from ' + (Array.isArray(storedProducts) ? 'localStorage.' : 'API.'));
-      return new Product(products, false);
+      console.log('Loaded ' + products.length + ' products from ' + (cached ? 'localStorage.' : 'the API.'));
+      return new Product(products);
     })
     .then((catalogue) => {
 
@@ -107,7 +110,7 @@ function shoppingApp() {
       // Function to handle adding a product to the cart.
       const addToCart = (product) => {
         cart.add(product.id, 1);
-        console.log(`Added ${product.title} to your cart.`);
+        showToast(`Added ${product.title} to your cart.`);
       };
 
       // Define the views for the application.
@@ -127,20 +130,23 @@ function shoppingApp() {
 
       bindCartBadge(cart); // Update the cart badge with the current cart count.
 
-      router.start('home'); // Requirement 3: the home view is the one shown first.
+      router.render('home'); // Requirement 3: the home view is the one shown first.
 
       console.log('App loaded successfully.' + ' Router started with view: ' + router.currentName);
     })
     .catch((error) => {
+      // The panel is removed on success.
+      if (!panel.parentNode) {
+        mainElement.appendChild(panel);
+      }
+
+      hideViews(); // No catalogue means no view has anything to show.
+
       panel.classList.add('status_panel_error');
       panel.querySelector('.status_message').textContent = 'The catalogue could not be loaded';
-      panel.querySelector('.status_detail').textContent = 'Check your connection and reload the page.';
+      panel.querySelector('.status_detail').textContent = 'Check your connection and try again. (' + error.message + ')';
 
-      console.log('Could not load the product catalogue.', error);
-
-      if (panel && panel.parentNode) {
-        panel.parentNode.removeChild(panel);
-      }
+      showToast(`Could not load. ${error.message}`, 'danger');
     });
 }
 

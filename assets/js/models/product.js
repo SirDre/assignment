@@ -20,16 +20,19 @@
  */
 
 import {
- compareText,
- sortProducts
+    compareText,
+    sortProducts,
+    RELATED_COUNT
 } from '../helpers.js';
 
 
 // Product class represents a collection of products and provides utility methods for browsing and querying them.
 export class Product {
+
     // Constructs a new Product instance with the given list of products.
     constructor(products) {
         this.products = Array.isArray(products) ? products : [];
+        this.relatedCount = RELATED_COUNT;        
     }
 
     /**
@@ -135,7 +138,7 @@ export class Product {
      * For example: 4.7 becomes 4
      */
     wholeStars(rating) {
-        return rating - (rating % 1); 
+        return rating - (rating % 1);
     }
 
     /**
@@ -143,12 +146,6 @@ export class Product {
      */
     topRated(count) {
         return sortProducts(this.products, 'rating').slice(0, count);
-
-        /**
-        let sorted = [...this.products].sort((a, b) => {
-            return b.rating - a.rating;
-        });
-        return sorted.slice(0, count);*/
     }
 
     /**

@@ -76,8 +76,10 @@ export class BrowseView {
             this.isBuilt = true;
         }
 
+        // If a category is provided, reset the filters and pre-select the category.
         if (category) {
-            this.filters.categories = [category]; // Set the category filter to the specified category
+            this.filters.reset();
+            this.filters.toggleCategory(category, true); // Pre-select the given category filter
             this.syncControls();
         }
 
@@ -147,11 +149,15 @@ export class BrowseView {
 
         emptyElement(this.ratingList);
 
-        // Build the rating checkboxes, highest first.
+        // Build the rating checkboxes from lowest to highest, skipping any with zero count.
         for (let stars = 0; stars <= 5; stars++) {
-            const count = counts[stars] === undefined ? 0 : counts[stars];
-            const item = this.createCheckbox(`${stars}`, '', count);
+
+            let count = counts[stars] === undefined ? 0 : counts[stars]; // Get the count for this star rating
+            let item = this.createCheckbox(`${stars}`, '', count); // Create the checkbox for this star rating
+
             item.querySelector('.checkbox_text').appendChild(starsElement(stars));
+            item.querySelector('.checkbox_input').setAttribute('aria-label', `${stars} stars and up to ${stars + 1}`);
+
             this.ratingList.appendChild(item);
         }
     }

@@ -27,6 +27,7 @@ import {
   formatPrice,
   formatTitle,
   setImage,
+  showToast,
   FREE_SHIPPING_THRESHOLD,
 } from '../helpers.js';
 
@@ -48,6 +49,7 @@ export class CartView {
     this.methodSelect = document.querySelector('#shipping_method');
     this.destinationSelect = document.querySelector('#shipping_destination');
     this.checkoutButton = document.querySelector('#checkout_button');
+    this.emptyButton = document.querySelector('#empty_cart_button');
     this.shippingNote = document.querySelector('#shipping_note');
   }
 
@@ -72,6 +74,19 @@ export class CartView {
     }
 
     this.checkoutButton.addEventListener('click', () => this.checkout());
+    this.emptyButton.addEventListener('click', () => this.emptyCart());
+  }
+
+  /**
+   * Removes every line at once, which saves clicking remove on each of them.
+   */
+  emptyCart() {
+    if (this.cart.isEmpty()) {
+      return;
+    }
+    this.cart.clear();
+    this.render();
+    showToast('Your cart is now empty.', 'danger');
   }
 
 
@@ -112,8 +127,8 @@ export class CartView {
     this.cart.clear();
     this.render();
 
-    console.log(`Thank you! Your order of ${formatPrice(totals.total)} is on its way.`);
-    
+    showToast(`Thank you! Your order of ${formatPrice(totals.total)} is on its way.`);
+
     this.navigate('home');
   }
 
@@ -164,7 +179,8 @@ export class CartView {
     // Set the product title with a link to the product page.
     titleLink.textContent = item.product.title;
 
-    // Set the product image with a link to the product page.
+    // Set the product image. The link is the placeholder target so a missing
+    // picture is marked on the thumbnail only, not across the whole row.
     setImage(row.querySelector('.cart_item_image'), item.product.thumbnail, item.product.title, imageLink);
 
     // Set the category, price, and subtotal for the row.
@@ -192,10 +208,8 @@ export class CartView {
     removeButton.addEventListener('click', () => {
       this.cart.remove(item.product.id);
       this.render();
-      console.log(`Removed ${item.product.title} from your cart.`);
+      showToast(`Removed ${item.product.title} from your cart.`, 'danger');
     });
-
-    console.log(`Rendered cart row for product: ${item.product.title}`);
     
     return row ? row : null;
   }
@@ -242,5 +256,6 @@ export class CartView {
     this.methodSelect.disabled = !enabled;
     this.destinationSelect.disabled = !enabled;
     this.checkoutButton.disabled = !enabled;
+    this.emptyButton.disabled = !enabled;
   }
 }

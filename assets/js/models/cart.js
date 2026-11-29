@@ -28,10 +28,10 @@ import {
   FREE_SHIPPING_THRESHOLD,
   CANADIAN_TAX_RATE
 } from '../helpers.js';
-import { 
-  STORAGE_KEY_CART, 
-  readJson, 
-  writeJson 
+import {
+  readJson,
+  writeJson,
+  STORAGE_KEY_CART
 } from '../storage.js';
 
 // ShoppingCart class manages the cart lines, persistence, and calculations.
@@ -56,7 +56,7 @@ export class ShoppingCart {
   isEmpty() {
     return this.lines.length === 0;
   }
-  
+
   /**
    * Empties the cart, used by checkout.
    */
@@ -99,10 +99,10 @@ export class ShoppingCart {
    */
   load() {
     const storage = readJson(STORAGE_KEY_CART);
-    
+
     this.lines = [];
 
-    if (Array.isArray(storage)) {      
+    if (Array.isArray(storage)) {
       for (let line of storage) {
         this.lines.push({
           id: line.id,
@@ -119,9 +119,9 @@ export class ShoppingCart {
    */
   save() {
     writeJson(STORAGE_KEY_CART, this.lines); // Save the current cart lines to local storage.
-    
+
     console.log('Cart saved to localStorage: ' + this.lines.length + ' items.');
-    
+
     // Notify all subscribed listeners that the cart has changed.
     for (let listener of this.listeners) {
       listener();
@@ -134,7 +134,7 @@ export class ShoppingCart {
   add(id, quantity) {
     let amount = this.normalise(quantity === undefined ? 1 : quantity);
 
-    let empty = "";
+    let empty = null;
 
     for (let line of this.lines) {
       if (line.id === id) {
@@ -143,10 +143,10 @@ export class ShoppingCart {
       }
     }
 
-    if(empty) {
+    if (empty) {
       empty.quantity = empty.quantity + amount;
-    }else {
-      this.lines.push({id: id, quantity: amount});
+    } else {
+      this.lines.push({ id: id, quantity: amount });
     }
     this.save();
   }
