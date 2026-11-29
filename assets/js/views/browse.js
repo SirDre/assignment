@@ -24,7 +24,17 @@
 
 
 import { FilterStatus } from '../models/filter.js';
-import { cloneTemplate, renderProductGrid, sortProducts, emptyElement } from '../helpers.js';
+import {
+    cloneTemplate,
+    emptyElement,
+    renderProductGrid,
+    starsElement,
+    sortProducts,
+    formatTitle,
+    DEFAULT_ORDER
+} from '../helpers.js';
+
+
 // BrowseView handles the rendering and interaction of the browse view, including filters, sorting, and product grid.
 export class BrowseView {
 
@@ -33,7 +43,9 @@ export class BrowseView {
         this.catalogue = catalogue;
         this.cart = cart;
         this.navigate = navigate;
-        this.addToCart = addToCart; 
+        this.addToCart = addToCart;
+        this.sort = DEFAULT_ORDER;
+        this.isBuilt = false;
 
         // Initialize the filter status object to keep track of the current filter state.
         this.filters = new FilterStatus();
@@ -53,13 +65,14 @@ export class BrowseView {
         this.grid = document.querySelector('#product_grid');
     }
 
-    /** ---- rendering ----  */
-
     /**
       * Renders the browse view, optionally pre-selecting a category.
     */
     render(category) {
         if (!this.isBuilt) {
+            this.buildCategoryFilters();
+            this.buildRatingFilters();
+            this.bindEvents();
             this.isBuilt = true;
         }
 
@@ -70,9 +83,13 @@ export class BrowseView {
 
         this.apply();
     }
-    
+
     /**
-      * Renders the active filter chips.
+     * Renders the active filter chips in the UI.
+     * Clears the existing chips and adds new ones for each active filter.
+     * Each chip includes a label and a remove button that allows the user to clear the filter.
+     * The chips are updated whenever the filters change.
+     * Called whenever the filter state changes to keep the UI in sync.
     */
     renderChips() {
         const chips = this.filters.chips();
@@ -81,13 +98,10 @@ export class BrowseView {
 
         for (const chip of chips) {
             const node = cloneTemplate('chip_template', '.chip');
-            if (!node) {
-                continue;
-            }
             node.querySelector('.chip_text').textContent = chip.label;
 
             const button = node.querySelector('.chip_remove');
- 
+
             button.dataset.type = chip.type;
             button.dataset.value = chip.value;
             button.setAttribute('aria-label', `Remove filter ${chip.label}`);
@@ -102,6 +116,145 @@ export class BrowseView {
         }
     }
 
+    /** ---- building the sidebar ----  */
+
+    /**
+      * Builds the category checkboxes from the catalogue data.
+    */
+    buildCategoryFilters() {
+        const counts = this.catalogue.categoryCounts();
+
+        // import emptyElement from '../ui.js' - Clear the existing category list before rebuilding it.
+        emptyElement(this.categoryList);
+
+        const categories = this.catalogue.categories();
+
+        // Build each category checkbox and append it to the list.
+        for (let index = 0; index < categories.length; index++) {
+            const category = categories[index];
+            const count = counts[category] === undefined ? 0 : counts[category];
+            const item = this.createCheckbox(category, formatTitle(category), count);
+            this.categoryList.appendChild(item);
+        }
+        console.log(`Built category filters. Total categories: ${categories.length}`);
+    }
+
+    /**
+     * Builds the rating checkboxes, highest first, each labelled with stars.
+     */
+    buildRatingFilters() {
+        const counts = this.catalogue.ratingCounts();
+
+        emptyElement(this.ratingList);
+
+        // Build the rating checkboxes, highest first.
+        for (let stars = 0; stars <= 5; stars++) {
+            const count = counts[stars] === undefined ? 0 : counts[stars];
+            const item = this.createCheckbox(`${stars}`, '', count);
+            item.querySelector('.checkbox_text').appendChild(starsElement(stars));
+            this.ratingList.appendChild(item);
+        }
+    }
+
+    /**
+      * Creates a checkbox list item for the filters.
+    */
+    createCheckbox(value, label, count) {
+        const item = cloneTemplate('checkbox_filter_template', '.checkbox_item');
+        item.querySelector('.checkbox_input').value = value;
+        item.querySelector('.checkbox_text').textContent = label;
+        item.querySelector('.checkbox_count').textContent = count;
+        return item;
+    }
+
+
+    /** ---- events ----  */
+
+    /**
+      * Attaches the event listeners for all filter inputs and the sort select.
+    */
+    bindEvents() {
+        // Listen for input events on the name filter.
+        this.nameInput.addEventListener('input', () => {
+            this.filters.name = this.nameInput.value;
+            this.apply();
+        });
+        // Listen for changes on the category checkboxes.
+        this.categoryList.addEventListener('change', (event) => {
+            let box = event.target;
+            if (box && box.nodeName.toLowerCase() === 'input') {
+                this.filters.toggleCategory(box.value, box.checked);
+                this.apply();
+            }
+        });
+        // Listen for changes on the rating checkboxes.
+        this.ratingList.addEventListener('change', (event) => {
+            let box = event.target;
+            if (box && box.nodeName.toLowerCase() === 'input') {
+                this.filters.toggleRating(parseInt(box.value), box.checked);
+                this.apply();
+            }
+        });
+        console.log(`Bound events for filters and sort select.`);
+
+        // The two price boxes behave identically, so one small array pairs each box with its corresponding bound.
+        const priceBoxes = [
+            ['over', this.priceOverInput],
+            ['under', this.priceUnderInput]
+        ];
+
+        // Listen for input events on the price boxes.
+        for (let i = 0; i < priceBoxes.length; i++) {
+            const pair = priceBoxes[i];
+            const bound = pair[0];
+            const input = pair[1];
+
+            // Listen for input events on the price box and update the filter state accordingly.
+            input.addEventListener('input', () => {
+                this.filters.setPrice(bound, input.value);
+                this.apply();
+            });
+
+        }
+
+        // Listen for changes on the sort select.
+        // Changing the sort order deliberately leaves the filters alone.
+        this.sortSelect.addEventListener('change', () => {
+            this.sort = this.sortSelect.value;
+            this.apply();
+        });
+
+        // One listener for every chip. Each remove button holds only a "times"
+        // character, so event.target is the button, and the filter it switches off
+        // is read from its own data-* attributes (Ch 9, 9.3.6).
+        this.chipList.addEventListener('click', (event) => {
+            const button = event.target;
+            if (button && button.nodeName.toLowerCase() === 'button') {
+                this.filters.remove(button.dataset.type, button.dataset.value);
+                this.syncControls();
+                this.apply();
+            }
+        });
+
+        // Both "Clear all" buttons (sidebar and chip row) share this handler.
+        const clearButtons = document.querySelectorAll('[data-action="clear_filters"]');
+
+        // Attach click event listeners to all clear filter buttons.
+        for (let button of clearButtons) {
+            button.addEventListener('click', () => this.clearFilters());
+        }
+    }
+
+    // Switches every filter off and redraws.
+    clearFilters() {
+        this.filters.reset();
+        this.syncControls();
+        this.apply();
+    }
+
+
+    /** ---- rendering ----  */
+
     /**
       * Pushes the filter state back into the sidebar controls. Needed whenever
       * the state changes from somewhere other than the controls themselves,
@@ -111,7 +264,6 @@ export class BrowseView {
         this.nameInput.value = this.filters.name;
         this.priceOverInput.value = this.filters.priceOver === null ? '' : this.filters.priceOver;
         this.priceUnderInput.value = this.filters.priceUnder === null ? '' : this.filters.priceUnder;
- 
         // the checked property is both readable and writable.
         for (let box of this.categoryList.querySelectorAll('.checkbox_input')) {
             box.checked = this.filters.hasCategory(box.value);
@@ -128,7 +280,7 @@ export class BrowseView {
       * count and the chips.
     */
     apply() {
-        const matches = sortProducts(this.catalogue.filter(this.filters.toCriteria()), this.sortSelect.value);
+        const matches = sortProducts(this.catalogue.filter(this.filters.toCriteria()), this.sort);
 
         renderProductGrid(
             this.grid,

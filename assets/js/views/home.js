@@ -31,7 +31,7 @@ import {
 } from '../helpers.js';
 
 // How many products to show in the featured strip.
-const FEATURED_COUNT = 4;
+const FEATURED_COUNT = 5;
 
 // Home view class for the AG Store. Handles rendering the hero banner, department tiles, and featured products.
 export class HomeView {

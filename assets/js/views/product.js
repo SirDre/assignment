@@ -19,7 +19,17 @@
  * Author: Andre Gardiner
  */
 
-import { cloneTemplate, emptyElement, formatPrice, setImage, starsElement } from '../helpers.js';
+import {
+    el,
+    cloneTemplate,
+    emptyElement,
+    formatDate,
+    formatPrice,
+    openModal,
+    setImage,
+    starsElement
+} from '../helpers.js';
+
 
 // Product view class. Handles rendering the single product page, including gallery, details, specifications, reviews, and related products.
 export class ProductView {
@@ -29,8 +39,10 @@ export class ProductView {
         this.cart = cart;
         this.navigate = navigate;
         this.product = null;
+        this.isBuilt = false;
 
         // The main container element for the single product view.
+        // this.element = document.querySelector('#home');
         this.element = document.querySelector('#singleproduct');
         this.quantityInput = document.querySelector('#product_quantity');
         this.mainImage = document.querySelector('#product_image');
@@ -357,9 +369,6 @@ export class ProductView {
         // Render each specification row as a term-value pair.
         for (let row of rows) {
             let node = cloneTemplate('spec_row_template', '.spec_row');
-            if (!node) {
-                continue;
-            }
             node.querySelector('.spec_term').textContent = row[0];
             node.querySelector('.spec_value').textContent = row[1];
 
@@ -390,9 +399,6 @@ export class ProductView {
         // Render each review as a list item with the reviewer's name, stars, date, and comment.
         for (let review of reviews) {
             let item = cloneTemplate('review_template', '.review');
-            if (!item) {
-                continue;
-            }
             item.querySelector('.review_name').textContent = this.isEmpty(review.reviewerName, 'Anonymous');
             item.querySelector('.review_stars').appendChild(starsElement(this.isEmpty(review.rating, 0)));
             item.querySelector('.review_date').textContent = this.isEmpty(formatDate(review.date), '');

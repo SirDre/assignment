@@ -21,8 +21,14 @@
  * Author: Andre Gardiner
  */
 
-import { cloneTemplate, emptyElement, formatPrice } from '../helpers.js';
-
+import {
+  cloneTemplate,
+  emptyElement,
+  formatPrice,
+  formatTitle,
+  setImage,
+  FREE_SHIPPING_THRESHOLD,
+} from '../helpers.js';
 
 // Cart view class for the AG Store. Handles rendering the shopping cart, line items, shipping options, and checkout.
 export class CartView {
@@ -45,8 +51,6 @@ export class CartView {
     this.shippingNote = document.querySelector('#shipping_note');
   }
 
-  /** ---- rendering ----  */
-
   /**
    * Draws the whole view.
    */
@@ -58,6 +62,64 @@ export class CartView {
     this.renderRows();
     this.renderSummary();
   }
+
+  /**
+   * Attaches event listeners to the shipping method and destination selects, and the checkout button.
+   */
+  build() {
+    for (let select of [this.methodSelect, this.destinationSelect]) {
+      select.addEventListener('change', () => this.renderSummary());
+    }
+
+    this.checkoutButton.addEventListener('click', () => this.checkout());
+  }
+
+
+  /** ---- actions ----  */
+
+
+  /**
+   * Applies a new quantity. Only the affected row and the summary are
+   * redrawn, so the box the user is typing in keeps the focus.
+   */
+  changeQuantity(row, item, input) {
+    // Parse the input value as an integer and ensure it is at least 1.
+    let quantity = parseInt(input.value);
+    if (isNaN(quantity) || quantity < 1) {
+      quantity = 1;
+    }
+    // Update the input box with the corrected quantity.
+    this.cart.setQuantity(item.product.id, quantity);
+
+    row.querySelector('.cart_col_subtotal').textContent = formatPrice(item.product.price * quantity);
+
+    this.renderSummary();
+  }
+
+  /**
+   * Confirms the order, empties the cart and returns to the home view.
+   */
+  checkout() {
+    if (this.cart.isEmpty()) {
+      return;
+    }
+    let totals = this.cart.totals(
+      this.catalogue,
+      this.methodSelect.value,
+      this.destinationSelect.value
+    );
+
+    this.cart.clear();
+    this.render();
+
+    console.log(`Thank you! Your order of ${formatPrice(totals.total)} is on its way.`);
+    
+    this.navigate('home');
+  }
+
+
+  /** ---- rendering ----  */
+
 
   /**
    * Builds one table row per line item, or shows the empty-cart message.
@@ -91,9 +153,6 @@ export class CartView {
    */
   createRow(item) {
     let row = cloneTemplate('cart_row_template', '.cart_row');
-    if (!row) {
-      return null;
-    }
     let imageLink = row.querySelector('.cart_item_link');
     let titleLink = row.querySelector('.cart_item_title');
     let quantity = row.querySelector('.cart_quantity');
@@ -138,7 +197,7 @@ export class CartView {
 
     console.log(`Rendered cart row for product: ${item.product.title}`);
     
-    return row;
+    return row ? row : null;
   }
 
   /**
@@ -175,5 +234,13 @@ export class CartView {
     console.log(`Rendered cart summary. Free shipping: ${totals.freeShipping}, Taxed: ${totals.taxed}, Merchandise: ${totals.merchandise}, Shipping: ${totals.shipping}, Tax: ${totals.tax}, Total: ${totals.total}`);
   }
 
- 
+  /**
+   * Shipping options and checkout are unusable while the cart is empty.
+   * "select.disabled = true".  
+   */
+  setControlsEnabled(enabled) {
+    this.methodSelect.disabled = !enabled;
+    this.destinationSelect.disabled = !enabled;
+    this.checkoutButton.disabled = !enabled;
+  }
 }
